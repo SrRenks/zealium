@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import time
+from pathlib import Path
 from typing import Any
 
 from ..browser.launcher import Launcher
@@ -11,7 +13,7 @@ from ..browser.profile_store import ProfileLock
 from ..browser.supervisor import stop_process
 from ..cdp import targets
 from ..cdp.connection import Connection
-from ..errors import LaunchError, TargetClosed
+from ..errors import LaunchError, TargetClosed, Timeout
 from ..identity.derive import resolve
 from ..identity.facts import GeoFacts, HostFacts
 from ..stealth.injector import Injector
@@ -48,6 +50,8 @@ class Browser:
         self._relay = None
         self._injector = Injector()
         self.input_backend = "cdp"
+        self._download_path: Path | None = None
+        self._download_seen: set[str] = set()
 
     def __repr__(self) -> str:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
@@ -102,6 +106,42 @@ class Browser:
             gpu_renderer=self.host.gpu_renderer if self.host else None,
         )
         return self
+
+    async def set_download_path(self, path: str | Path) -> None:
+        """Allow downloads and send them to a directory."""
+
+        destination = Path(path).expanduser()
+        destination.mkdir(parents=True, exist_ok=True)
+        self._download_path = destination
+        self._download_seen = {item.name for item in destination.iterdir() if item.is_file()}
+        await self._require_connection().send(
+            "Browser.setDownloadBehavior",
+            {
+                "behavior": "allow",
+                "downloadPath": str(destination),
+                "eventsEnabled": True,
+            },
+        )
+
+    async def wait_for_download(self, *, timeout: float = 10.0) -> Path:
+        """Wait for a completed file in the download directory."""
+
+        if self._download_path is None:
+            raise Timeout("set_download_path() was not called")
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            files = [
+                item
+                for item in self._download_path.iterdir()
+                if item.is_file()
+                and not item.name.endswith(".crdownload")
+                and item.name not in self._download_seen
+            ]
+            if files:
+                await asyncio.sleep(0.2)
+                return max(files, key=lambda item: item.stat().st_mtime)
+            await asyncio.sleep(0.1)
+        raise Timeout("no completed download appeared", context={"path": str(self._download_path)})
 
     async def new_page(self, url: str | None = None, *, wait: str = "load") -> Page:
         """Create a target, attach a session and return the page."""

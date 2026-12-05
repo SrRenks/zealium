@@ -46,6 +46,11 @@ def test_role_text_and_fill(tmp_path) -> None:
                 await page.get_by_role("button", name="Sign in").click()
                 assert await page.evaluate("window.__clicked") is True
 
+                await page.evaluate("window.__clicked = false")
+                fallback = page.get_by_role("button", name="Missing").or_(page.locator("#go"))
+                await fallback.click()
+                assert await page.evaluate("window.__clicked") is True
+
                 assert await page.locator("#email").count() == 1
             finally:
                 await browser.close()

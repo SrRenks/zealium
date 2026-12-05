@@ -56,12 +56,18 @@ class Query:
 class Locator:
     """A deferred query for one or more page controls."""
 
-    def __init__(self, page: Any, query: Query) -> None:
+    def __init__(self, page: Any, query: Query, fallback: "Locator | None" = None) -> None:
         self._page = page
         self._query = query
+        self._fallback = fallback
 
     def nth(self, index: int) -> "Locator":
-        return Locator(self._page, replace(self._query, index=index))
+        return Locator(self._page, replace(self._query, index=index), self._fallback)
+
+    def or_(self, fallback: "Locator") -> "Locator":
+        """Use another locator when this one matches nothing."""
+
+        return Locator(self._page, self._query, fallback)
 
     @property
     def _role(self) -> str | None:
@@ -148,6 +154,14 @@ class Locator:
             await asyncio.sleep(0.1)
 
     async def _resolve(self) -> list[Node]:
+        nodes = await self._resolve_primary()
+        if nodes:
+            return nodes
+        if self._fallback is not None:
+            return await self._fallback._resolve()
+        return []
+
+    async def _resolve_primary(self) -> list[Node]:
         if self._css is not None:
             raw = await self._page.evaluate(f"({_CSS_SCRIPT})({json.dumps(self._css)})")
             return [
