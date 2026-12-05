@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-05T22:51:20+00:00",
+  "machine": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+  "chrome": "/home/renks/.zealium/browsers/chrome-linux64/chrome",
+  "runs": [
+    {
+      "headless": true,
+      "score": 100.0,
+      "passed": 18,
+      "total": 18,
+      "seconds": 0.45
+    },
+    {
+      "headless": true,
+      "score": 100.0,
+      "passed": 18,
+      "total": 18,
+      "seconds": 0.4
+    },
+    {
+      "headless": true,
+      "score": 100.0,
+      "passed": 18,
+      "total": 18,
+      "seconds": 0.41
+    }
+  ]
+}

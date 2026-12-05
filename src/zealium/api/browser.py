@@ -1,0 +1,186 @@
+"""A browser process driven over a CDP pipe."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from ..browser.launcher import Launcher
+from ..browser.probe import probe_host
+from ..browser.profile_store import ProfileLock
+from ..browser.supervisor import stop_process
+from ..cdp import targets
+from ..cdp.connection import Connection
+from ..errors import LaunchError, TargetClosed
+from ..identity.derive import resolve
+from ..identity.facts import GeoFacts, HostFacts
+from ..stealth.injector import Injector
+from ..types import Capabilities, Identity, Policy, Profile
+from .page import Page
+
+
+class Browser:
+    """One browser process, one pipe, many pages."""
+
+    def __init__(
+        self,
+        profile: Profile,
+        launcher: Launcher,
+        *,
+        headless: bool = False,
+        policy: Policy | None = None,
+        geo: GeoFacts | None = None,
+    ) -> None:
+        self.profile = profile
+        self.policy = policy
+        self.geo = geo
+        self.capabilities = Capabilities()
+        self.version: dict[str, Any] = {}
+        self.host: HostFacts | None = None
+        self.identity: Identity | None = None
+        self._launcher = launcher
+        self._headless = headless
+        self._lock = ProfileLock(profile)
+        self._connection: Connection | None = None
+        self._process: asyncio.subprocess.Process | None = None
+        self._pages: list[Page] = []
+        self._log_path = None
+        self._relay = None
+        self._injector = Injector()
+        self.input_backend = "cdp"
+
+    def __repr__(self) -> str:
+        return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
+
+    @property
+    def pid(self) -> int | None:
+        """Process id of the browser, or None before launch."""
+
+        return self._process.pid if self._process is not None else None
+
+    async def start(self) -> "Browser":
+        """Launch the browser, handshake, probe the host and resolve identity."""
+
+        self._lock.acquire()
+        try:
+            launched = await self._launcher.launch(self.profile, headless=self._headless)
+            self._process = launched.process
+            self._log_path = launched.log_path
+            self._relay = launched.relay
+            self._connection = Connection(launched.transport)
+            launched.transport.start(
+                self._connection.receive,
+                self._connection.closed_by_transport,
+            )
+            try:
+                self.version = await self._connection.send("Browser.getVersion", timeout=15.0)
+                self.host = await probe_host(self._connection)
+            except BaseException as exc:
+                await self._shutdown()
+                detail = _log_tail(self._log_path)
+                raise LaunchError(
+                    f"the browser failed during startup: {detail[-600:]}",
+                    context={
+                        "cause": str(exc),
+                        "stderr": detail,
+                    },
+                ) from exc
+            self.identity = resolve(
+                self.profile.name,
+                self.profile.identity,
+                self.host,
+                self.geo,
+            )
+        except BaseException:
+            await self._shutdown()
+            raise
+        self.capabilities = Capabilities(
+            transport="pipe",
+            headful=not self._headless,
+            chrome_version=str(self.version.get("product", "")),
+            persistent=self.profile.persistent,
+            gpu_renderer=self.host.gpu_renderer if self.host else None,
+        )
+        return self
+
+    async def new_page(self, url: str | None = None, *, wait: str = "load") -> Page:
+        """Create a target, attach a session and return the page."""
+
+        connection = self._require_connection()
+        target_id = await targets.create_target(connection)
+        session = await targets.attach(connection, target_id)
+        page = Page(connection, session, target_id)
+        page.policy = self.policy
+        page.identity = self.identity
+        page.host = self.host
+        page.injector = self._injector
+        page.input_backend = self.input_backend
+        await page.start()
+        self._pages.append(page)
+        if url is not None:
+            await page.goto(url, wait=wait)
+        return page
+
+    @property
+    def pages(self) -> tuple[Page, ...]:
+        return tuple(page for page in self._pages if not page.closed)
+
+    async def close(self) -> None:
+        for page in list(self._pages):
+            await page.close(ignore=True)
+        await self._shutdown()
+
+    async def _shutdown(self) -> None:
+        connection = self._connection
+        self._connection = None
+        if connection is not None:
+            await connection.close()
+        process = self._process
+        self._process = None
+        if process is not None:
+            await stop_process(process)
+        relay = self._relay
+        self._relay = None
+        if relay is not None:
+            await relay.close()
+        self._lock.release()
+
+    def _require_connection(self) -> Connection:
+        if self._connection is None or self._connection.closed:
+            raise TargetClosed("browser is not running")
+        return self._connection
+
+    async def __aenter__(self) -> "Browser":
+        if self._connection is None:
+            await self.start()
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, traceback: object) -> None:
+        await self.close()
+
+    @classmethod
+    async def open(
+        cls,
+        profile: Profile,
+        launcher: Launcher,
+        *,
+        headless: bool = False,
+        policy: Policy | None = None,
+        geo: GeoFacts | None = None,
+    ) -> "Browser":
+        """Construct and start a browser in one call."""
+
+        browser = cls(profile, launcher, headless=headless, policy=policy, geo=geo)
+        return await browser.start()
+
+
+def _log_tail(path, limit: int = 2000) -> str:
+    """Return the last bytes of the browser log, or an empty string."""
+
+    if path is None:
+        return ""
+    try:
+        data = path.read_bytes()[-limit:]
+    except OSError:
+        return ""
+    return data.decode("utf-8", "replace")

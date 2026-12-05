@@ -1,0 +1,168 @@
+"""A page (CDP target) with navigation, evaluation and waiting."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from ..cdp.connection import Connection
+from ..cdp.session import Session
+from ..cdp.targets import close_target
+from ..errors import CdpError, Unsupported
+from ..agent.locator import Locator, Query
+from ..agent.observe import Snapshot, observe
+from ..human.controller import HumanInput
+from ..identity.apply import apply_overrides
+from ..identity.facts import HostFacts
+from ..stealth.injector import Injector
+from ..types import Identity, Policy
+
+_WAIT_EVENTS = {
+    "load": "Page.loadEventFired",
+    "domcontentloaded": "Page.domContentEventFired",
+}
+
+
+class Page:
+    """One attached target. Actions are explicit; waits are explicit."""
+
+    def __init__(self, connection: Connection, session: Session, target_id: str) -> None:
+        self._connection = connection
+        self._session = session
+        self._target_id = target_id
+        self._closed = False
+        self.policy: Policy | None = None
+        self.identity: Identity | None = None
+        self.host: HostFacts | None = None
+        self.injector: Injector | None = None
+        self._human: HumanInput | None = None
+        self.input_backend = "cdp"
+
+    def __repr__(self) -> str:
+        return f"Page(target={self._target_id!r}, closed={self._closed})"
+
+    @property
+    def target_id(self) -> str:
+        return self._target_id
+
+    def get_by_role(self, role: str, *, name: str | None = None, exact: bool = False) -> Locator:
+        return Locator(self, Query(role=role, name=name, exact=exact))
+
+    def get_by_text(self, text: str, *, exact: bool = False) -> Locator:
+        return Locator(self, Query(text=text, exact=exact))
+
+    def locator(self, css: str) -> Locator:
+        return Locator(self, Query(css=css))
+
+    async def snapshot(self) -> Snapshot:
+        return await observe(self)
+
+    @property
+    def human(self) -> HumanInput:
+        """Pointer and keyboard input bound to this page."""
+
+        if self._human is None:
+            if self.input_backend == "x11":
+                from ..human.x11 import X11Input
+
+                self._human = X11Input(self._session)
+            else:
+                self._human = HumanInput(self._session)
+        return self._human
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    async def start(self) -> None:
+        await self._session.send("Page.enable")
+        if self.injector is not None:
+            await self.injector.apply(self._session)
+        if self.identity is not None and self.host is not None:
+            await apply_overrides(self._session, self.identity, self.host)
+
+    async def goto(self, url: str, *, wait: str = "load", timeout: float = 30.0) -> None:
+        """Navigate and wait for the requested lifecycle state."""
+
+        if wait not in _WAIT_EVENTS and wait != "none":
+            raise Unsupported(
+                f"wait state {wait!r} is not implemented; use load, domcontentloaded or none",
+                context={"state": wait},
+            )
+        waiter = self._wait_for_event(_WAIT_EVENTS[wait], timeout) if wait != "none" else None
+        try:
+            result = await self._session.send("Page.navigate", {"url": url}, timeout=timeout)
+        except BaseException:
+            if waiter is not None:
+                waiter.cancel()
+            raise
+        error = result.get("errorText")
+        if error:
+            if waiter is not None:
+                waiter.cancel()
+            raise CdpError(
+                f"navigation to {url} failed: {error}",
+                data={"url": url, "errorText": error},
+            )
+        if waiter is not None:
+            await waiter
+
+    async def evaluate(self, expression: str, *, timeout: float = 30.0) -> Any:
+        """Evaluate an expression in the page's main world and return its value."""
+
+        result = await self._session.send(
+            "Runtime.evaluate",
+            {"expression": expression, "returnByValue": True, "awaitPromise": True},
+            timeout=timeout,
+        )
+        details = result.get("exceptionDetails")
+        if details:
+            text = details.get("exception", {}).get("description") or details.get("text", "")
+            raise CdpError(f"page evaluation failed: {text}", data=details)
+        return result.get("result", {}).get("value")
+
+    async def title(self) -> str:
+        return str(await self.evaluate("document.title"))
+
+    async def url(self) -> str:
+        return str(await self.evaluate("document.location.href"))
+
+    async def content(self) -> str:
+        return str(await self.evaluate("document.documentElement.outerHTML"))
+
+    async def close(self, *, ignore: bool = False) -> None:
+        """Close the target. ``ignore`` makes shutdown idempotent."""
+
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            await close_target(self._connection, self._target_id)
+        except Exception:
+            if not ignore:
+                raise
+
+    def _wait_for_event(self, method: str, timeout: float) -> asyncio.Task[None]:
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[None] = loop.create_future()
+
+        def handler(message: dict[str, Any]) -> None:
+            if message.get("sessionId") != self._session.session_id:
+                return
+            if not future.done():
+                future.set_result(None)
+
+        self._connection.add_listener(method, handler)
+
+        async def wait() -> None:
+            try:
+                await asyncio.wait_for(future, timeout)
+            except asyncio.TimeoutError as exc:
+                raise CdpError(
+                    f"timed out waiting for {method}",
+                    data={"method": method, "timeout": timeout},
+                ) from exc
+            finally:
+                self._connection.remove_listener(method, handler)
+
+        return loop.create_task(wait())

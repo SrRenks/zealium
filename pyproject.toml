@@ -1,30 +1,41 @@
 [project]
 name = "zealium"
-version = "0.1.6.post1"
-description = "A stealthy Chromium remote-control tool using DevTools Protocol with dynamic JS injection to evade bot detection."
+version = "1.0.0rc1"
+description = "Chromium automation engine for coherent identities, stealth control and autonomous tasks."
 authors = [{name = "Renks"}]
-license = {text = "MIT"}
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "pychrome (>=0.2.4,<0.3.0)",
-    "websocket (>=0.2.1,<0.3.0)",
-    "psutil (>=7.0.0,<8.0.0)"
+    "tzdata>=2024.1; sys_platform == 'win32'",
 ]
 
-packages = [
-  { include = "zealium", from = "src" }
-]
+[project.scripts]
+zealium = "zealium.cli:main"
 
+[tool.poetry]
+packages = [{ include = "zealium", from = "src" }]
 
-include = [
-  { path = "src/zealium/injections/*.js", format = "file" }
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "chrome: requires a real Chrome or Edge install",
+    "x11: moves the real pointer on a live X11 display",
 ]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
-[tool.poetry.group.dev.dependencies]
-twine = "^6.1.0"
+[tool.ruff]
+line-length = 88
 
+[tool.ruff.lint]
+select = ["C901", "PLR0915", "PLR0912", "PLR0913", "RUF100"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["C901", "PLR0912", "PLR0913", "PLR0915"]
