@@ -1,0 +1,57 @@
+# API
+
+The public surface is small on purpose. Everything else is an implementation detail.
+
+## Zealium
+
+```python
+Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=False, geo=None)
+```
+
+- `profile(name, identity=None) -> Profile`
+- `async open(profile, *, headless=False, input="cdp", policy=None) -> Browser`
+- `async close()`
+
+`input="x11"` requires a live X display and raises `Unsupported` otherwise.
+
+## Browser
+
+- `profile`, `identity`, `host`, `capabilities`, `version`, `pages`
+- `async new_page(url=None, *, wait="load") -> Page`
+- `async close()`
+
+## Page
+
+- `async goto(url, *, wait="load", timeout=30)`
+- `async evaluate(expression)`
+- `async title()`, `async url()`, `async content()`
+- `async snapshot() -> Snapshot`
+- `get_by_role(role, *, name=None, exact=False) -> Locator`
+- `get_by_text(text, *, exact=False) -> Locator`
+- `locator(css) -> Locator`
+- `human` (`HumanInput` or `X11Input`): `move_to`, `click`, `type_text`, `scroll`, `clear`
+- `async close()`
+
+## Locator
+
+`count`, `nth`, `click`, `fill`, `text_content`, `wait_for`.
+
+A locator that matches several nodes raises `LocatorError`; use `nth()` deliberately.
+
+## Tasks
+
+`Step(action, ...)`, `TaskSpec(name, steps)`, `TaskRunner(checkpoint_dir=...)`.
+
+Actions: `goto`, `click`, `fill`, `wait`, `extract`, `eval`. The runner writes a checkpoint after every step and `resume()` continues from it.
+
+## Protocols
+
+`zealium.protocols.Solver`, `SolveResult`, `ProxyProvider`. Implement them in your own package and pass the instance in; the core imports no vendor.
+
+## Types
+
+`Identity`, `Profile`, `Policy`, `ProxySpec`, `Capabilities` in `zealium.types`.
+
+## Errors
+
+All errors extend `ZealiumError`: `LaunchError`, `TransportError`, `TargetClosed`, `Timeout`, `CdpError`, `ForbiddenCommand`, `ForbiddenFlag`, `ProfileLocked`, `ProfileError`, `InstallError`, `IdentityConflict`, `ProxyError`, `Unsupported`, `PolicyViolation`, `LocatorError`, `DetectionChallenge`.

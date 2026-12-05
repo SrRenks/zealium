@@ -21,4 +21,4 @@ Thumbs.db
 
 .worktrees/
 profiles/
-benchmarks/results/
+benchmarks/profiles/

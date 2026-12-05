@@ -1,0 +1,29 @@
+# Limitations
+
+These are measured limits, not disclaimers.
+
+## Platform
+
+- Linux x86_64 only in 1.0. The launcher refuses other platforms unless `ZEALIUM_ALLOW_UNSUPPORTED_OS=1`, and no other platform is tested.
+- Chrome stable only. Edge on Linux is untested.
+- X11 input needs a real display. Wayland, Windows and macOS input are 1.1 work.
+
+## Identity
+
+- The engine runs stock Chrome and injects nothing. It cannot claim a different operating system or GPU than the host.
+- The strict tier is one real identity per host. Profiles on one host share the same platform, GPU and fonts; the engine labels that honestly instead of pretending otherwise.
+- Proxy relays are tested against local fake upstreams. No residential proxy was used in this run, so strict-tier behaviour behind a real exit is unverified.
+- Timezone and locale overrides apply only when they differ from the host.
+
+## Tasks
+
+- Checkpoints store the URL, step index and extracted values. Cookies and storage are not restored on resume.
+- Challenge detection raises by policy. Wait and handoff policies are not implemented.
+- The scheduler has no rate limiting, proxy health checks or fleet orchestration.
+- Locators resolve against visible controls; a text locator does not see bare text inside an unlisted element.
+
+## Claims
+
+- The doctor compares the engine with stock Chrome on the same host. It is a signal check, not a guarantee about any specific anti-bot vendor.
+- The benchmark is indicative: it runs on one machine, without residential exits, and does not include competitor tools yet.
+- No claim of being undetectable is made anywhere.
