@@ -99,6 +99,13 @@ class TaskRunner:
             raise ValueError("checkpoint belongs to a different task")
         if payload.get("url"):
             await page.goto(str(payload["url"]), wait="load")
+        storage = payload.get("storage") or {}
+        if storage:
+            await page.restore_storage(
+                cookies=storage.get("cookies"),
+                local=storage.get("local"),
+                session=storage.get("session"),
+            )
         options = RunOptions(
             start=int(payload.get("step", -1)) + 1,
             values={str(key): str(value) for key, value in (payload.get("values") or {}).items()},
@@ -163,6 +170,7 @@ class TaskRunner:
             "step": index,
             "url": await page.url(),
             "values": values,
+            "storage": await _storage(page),
             "created_at": time.time(),
         }
         temporary = path.with_suffix(".tmp")
@@ -173,3 +181,11 @@ class TaskRunner:
         if self._dir is None:
             return None
         return self._dir / f"{task.name}.json"
+
+
+async def _storage(page: Any) -> dict[str, Any]:
+    try:
+        state = await page.storage_state()
+        return {"cookies": await page.cookies(), **state}
+    except Exception:
+        return {}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any
 
 from ..cdp.connection import Connection
@@ -129,6 +130,36 @@ class Page:
 
     async def content(self) -> str:
         return str(await self.evaluate("document.documentElement.outerHTML"))
+
+    async def cookies(self) -> list[dict[str, Any]]:
+        result = await self._session.send("Network.getCookies", {})
+        return list(result.get("cookies") or [])
+
+    async def storage_state(self) -> dict[str, dict[str, str]]:
+        state = await self.evaluate(
+            "(() => ({local: {...localStorage}, session: {...sessionStorage}}))()"
+        )
+        return {"local": state.get("local", {}), "session": state.get("session", {})}
+
+    async def restore_storage(
+        self,
+        *,
+        cookies: list[dict[str, Any]] | None = None,
+        local: dict[str, str] | None = None,
+        session: dict[str, str] | None = None,
+    ) -> None:
+        if cookies:
+            await self._session.send("Network.setCookies", {"cookies": cookies})
+        if local or session:
+            script = (
+                "((localValues, sessionValues) => {"
+                " for (const [key, value] of Object.entries(localValues))"
+                "   localStorage.setItem(key, value);"
+                " for (const [key, value] of Object.entries(sessionValues))"
+                "   sessionStorage.setItem(key, value);"
+                "}) (" + json.dumps(local or {}) + ", " + json.dumps(session or {}) + ")"
+            )
+            await self.evaluate(script)
 
     async def close(self, *, ignore: bool = False) -> None:
         """Close the target. ``ignore`` makes shutdown idempotent."""
