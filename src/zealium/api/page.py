@@ -34,6 +34,7 @@ class Page:
         self.host: HostFacts | None = None
         self.injector: Injector | None = None
         self._human: HumanInput | None = None
+        self.input_backend = "cdp"
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -47,7 +48,12 @@ class Page:
         """Pointer and keyboard input bound to this page."""
 
         if self._human is None:
-            self._human = HumanInput(self._session)
+            if self.input_backend == "x11":
+                from ..human.x11 import X11Input
+
+                self._human = X11Input(self._session)
+            else:
+                self._human = HumanInput(self._session)
         return self._human
 
     @property

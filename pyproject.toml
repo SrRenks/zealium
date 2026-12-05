@@ -24,6 +24,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 markers = [
     "chrome: requires a real Chrome or Edge install",
+    "x11: moves the real pointer on a live X11 display",
 ]
 
 [build-system]

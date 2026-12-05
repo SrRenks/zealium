@@ -47,6 +47,7 @@ class Browser:
         self._log_path = None
         self._relay = None
         self._injector = Injector()
+        self.input_backend = "cdp"
 
     def __repr__(self) -> str:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
@@ -112,6 +113,7 @@ class Browser:
         page.identity = self.identity
         page.host = self.host
         page.injector = self._injector
+        page.input_backend = self.input_backend
         await page.start()
         self._pages.append(page)
         if url is not None:

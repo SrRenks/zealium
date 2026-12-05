@@ -5,6 +5,7 @@ from __future__ import annotations
 from ..browser.launcher import Launcher
 from ..browser.profile_store import ProfileStore
 from ..errors import Unsupported
+from ..human.x11 import x11_available
 from ..network.geo import EnvGeoResolver, GeoResolver
 from ..types import Identity, Policy, Profile
 from .browser import Browser
@@ -55,15 +56,21 @@ class Zealium:
     ) -> Browser:
         """Start a browser for a profile."""
 
-        if input != "cdp":
+        if input not in ("cdp", "x11"):
             raise Unsupported(
-                "OS-level input lands with the human-input phase; this build is CDP-only",
+                "input must be cdp or x11",
+                context={"input": input},
+            )
+        if input == "x11" and not x11_available():
+            raise Unsupported(
+                "X11 input was requested but no X display is available",
                 context={"input": input},
             )
         resolved = self.profile(profile) if isinstance(profile, str) else profile
         resolved = self._store.create(resolved.name, identity=resolved.identity)
         geo = await self._geo.resolve()
         browser = Browser(resolved, self._launcher, headless=headless, policy=policy, geo=geo)
+        browser.input_backend = input
         await browser.start()
         self._browsers.append(browser)
         return browser
