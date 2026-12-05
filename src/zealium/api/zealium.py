@@ -5,6 +5,7 @@ from __future__ import annotations
 from ..browser.launcher import Launcher
 from ..browser.profile_store import ProfileStore
 from ..errors import Unsupported
+from ..human.wayland import ydotool_available
 from ..human.x11 import x11_available
 from ..network.geo import EnvGeoResolver, GeoResolver
 from ..types import Identity, Policy, Profile
@@ -56,14 +57,19 @@ class Zealium:
     ) -> Browser:
         """Start a browser for a profile."""
 
-        if input not in ("cdp", "x11"):
+        if input not in ("cdp", "x11", "wayland"):
             raise Unsupported(
-                "input must be cdp or x11",
+                "input must be cdp, x11 or wayland",
                 context={"input": input},
             )
         if input == "x11" and not x11_available():
             raise Unsupported(
                 "X11 input was requested but no X display is available",
+                context={"input": input},
+            )
+        if input == "wayland" and not ydotool_available():
+            raise Unsupported(
+                "Wayland input was requested but WAYLAND_DISPLAY or ydotool is missing",
                 context={"input": input},
             )
         resolved = self.profile(profile) if isinstance(profile, str) else profile
