@@ -77,11 +77,12 @@ class Browser:
                 self.host = await probe_host(self._connection)
             except BaseException as exc:
                 await self._shutdown()
+                detail = _log_tail(self._log_path)
                 raise LaunchError(
-                    "the browser failed during startup",
+                    f"the browser failed during startup: {detail[-600:]}",
                     context={
                         "cause": str(exc),
-                        "stderr": _log_tail(self._log_path),
+                        "stderr": detail,
                     },
                 ) from exc
             self.identity = resolve(

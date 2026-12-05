@@ -1,7 +1,8 @@
 """Scheduler: run jobs across profiles with a concurrency cap.
 
-Each job gets its own browser and profile, so a failure is isolated. The cap is
-explicit; there is no unbounded fan-out behind the caller's back.
+Each job gets its own browser. Jobs that share a profile are serialized, because
+one profile is one browser and one set of cookies. The cap is explicit; there is
+no unbounded fan-out behind the caller's back.
 """
 
 from __future__ import annotations
@@ -36,18 +37,26 @@ class Scheduler:
 
     async def run(self, jobs: list[Job]) -> list[TaskResult]:
         semaphore = asyncio.Semaphore(self._limit)
+        locks: dict[str, asyncio.Lock] = {}
         results: list[TaskResult | None] = [None] * len(jobs)
 
         async def one(index: int, job: Job) -> None:
             async with semaphore:
-                browser = await self._engine.open(self._engine.profile(job.profile))
-                try:
-                    page = await browser.new_page()
-                    runner = TaskRunner(checkpoint_dir=self._checkpoint_dir)
-                    results[index] = await runner.run(page, job.task)
-                    await page.close()
-                finally:
-                    await browser.close()
+                lock = locks.setdefault(job.profile, asyncio.Lock())
+                async with lock:
+                    results[index] = await self._run_job(job)
 
         await asyncio.gather(*(one(index, job) for index, job in enumerate(jobs)))
         return [result for result in results if result is not None]
+
+    async def _run_job(self, job: Job) -> TaskResult:
+        browser = await self._engine.open(self._engine.profile(job.profile))
+        try:
+            page = await browser.new_page()
+            try:
+                runner = TaskRunner(checkpoint_dir=self._checkpoint_dir)
+                return await runner.run(page, job.task)
+            finally:
+                await page.close()
+        finally:
+            await browser.close()
