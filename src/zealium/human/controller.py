@@ -1,0 +1,116 @@
+"""Action-driven input over CDP, built on the trajectory and typing models.
+
+Nothing here runs in the background. A move, a click or a keystroke happens when
+the caller asks for it, and the models add the timing a person would produce.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import random
+
+from ..cdp.session import Session
+from .trajectory import Point, trajectory
+from .typing import Keystroke, strokes_for
+
+_SHIFT_MODIFIER = 8
+
+
+class HumanInput:
+    """Pointer and keyboard input for one page."""
+
+    def __init__(
+        self,
+        session: Session,
+        *,
+        rng: random.Random | None = None,
+        speed: float = 1.0,
+    ) -> None:
+        self._session = session
+        self._rng = rng or random.Random()
+        self._speed = max(0.1, speed)
+        self._position = Point(0.0, 0.0)
+
+    @property
+    def position(self) -> Point:
+        return self._position
+
+    async def move_to(self, x: float, y: float) -> None:
+        """Move the pointer along a human path to the target."""
+
+        target = Point(float(x), float(y))
+        for point in trajectory(self._position, target, self._rng):
+            await self._mouse("mouseMoved", point.x, point.y)
+            await asyncio.sleep(self._pause(0.012, 0.006))
+        self._position = target
+
+    async def click(self, x: float, y: float, *, button: str = "left") -> None:
+        """Move to a point, press and release."""
+
+        await self.move_to(x, y)
+        pressed = {"button": button, "buttons": 1, "clickCount": 1}
+        released = {"button": button, "buttons": 0, "clickCount": 1}
+        await self._mouse("mousePressed", x, y, pressed)
+        await asyncio.sleep(self._pause(0.07, 0.02))
+        await self._mouse("mouseReleased", x, y, released)
+
+    async def type_text(self, text: str) -> None:
+        """Type a string with per-key dwell and flight times."""
+
+        for stroke in strokes_for(text, self._rng, self._speed):
+            if stroke.shift:
+                await self._shift(True)
+            await self._key(stroke, down=True)
+            await asyncio.sleep(stroke.hold)
+            await self._key(stroke, down=False)
+            if stroke.shift:
+                await self._shift(False)
+            await asyncio.sleep(stroke.pause)
+
+    async def scroll(self, delta_y: float, *, x: float | None = None, y: float | None = None) -> None:
+        """Dispatch one wheel event at the current or given position."""
+
+        point = Point(x, y) if x is not None and y is not None else self._position
+        await self._mouse("mouseWheel", point.x, point.y, {"deltaX": 0, "deltaY": delta_y})
+
+    async def _key(self, stroke: Keystroke, *, down: bool) -> None:
+        payload = {
+            "type": "keyDown" if down else "keyUp",
+            "key": stroke.key,
+            "code": stroke.code,
+            "windowsVirtualKeyCode": stroke.key_code,
+            "nativeVirtualKeyCode": stroke.key_code,
+            "modifiers": _SHIFT_MODIFIER if stroke.shift else 0,
+        }
+        if down:
+            payload["text"] = stroke.text
+            payload["unmodifiedText"] = stroke.text
+        await self._session.send("Input.dispatchKeyEvent", payload)
+
+    async def _shift(self, down: bool) -> None:
+        payload = {
+            "type": "keyDown" if down else "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "nativeVirtualKeyCode": 16,
+            "modifiers": _SHIFT_MODIFIER,
+        }
+        await self._session.send("Input.dispatchKeyEvent", payload)
+        await asyncio.sleep(self._pause(0.03, 0.01))
+
+    async def _mouse(self, event_type: str, x: float, y: float, extra: dict | None = None) -> None:
+        payload = {
+            "type": event_type,
+            "x": x,
+            "y": y,
+            "button": "none",
+            "buttons": 0,
+            "clickCount": 0,
+        }
+        if extra:
+            payload.update(extra)
+        await self._session.send("Input.dispatchMouseEvent", payload)
+
+    def _pause(self, seconds: float, jitter: float) -> float:
+        return max(0.0, (seconds + self._rng.uniform(-jitter, jitter)) / self._speed)

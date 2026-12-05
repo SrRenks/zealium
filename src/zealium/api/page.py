@@ -9,6 +9,7 @@ from ..cdp.connection import Connection
 from ..cdp.session import Session
 from ..cdp.targets import close_target
 from ..errors import CdpError, Unsupported
+from ..human.controller import HumanInput
 from ..identity.apply import apply_overrides
 from ..identity.facts import HostFacts
 from ..stealth.injector import Injector
@@ -32,6 +33,7 @@ class Page:
         self.identity: Identity | None = None
         self.host: HostFacts | None = None
         self.injector: Injector | None = None
+        self._human: HumanInput | None = None
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -39,6 +41,14 @@ class Page:
     @property
     def target_id(self) -> str:
         return self._target_id
+
+    @property
+    def human(self) -> HumanInput:
+        """Pointer and keyboard input bound to this page."""
+
+        if self._human is None:
+            self._human = HumanInput(self._session)
+        return self._human
 
     @property
     def closed(self) -> bool:
