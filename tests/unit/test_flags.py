@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from zealium.browser import flags as flags_module
 from zealium.browser.flags import LaunchOptions, build_flags, validate
 from zealium.errors import ForbiddenFlag
 
@@ -42,6 +43,20 @@ def test_proxy_language_and_custom_window(tmp_path: Path) -> None:
     assert "--lang=pt-BR" in flags
     assert "--accept-lang=pt-BR,pt" in flags
     assert "--window-size=1366,768" in flags
+
+
+def test_small_shm_adds_the_container_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(flags_module, "_shm_is_small", lambda: True)
+    built = build_flags("chrome", LaunchOptions(user_data_dir=tmp_path))
+    assert "--disable-dev-shm-usage" in built
+
+
+def test_large_shm_does_not_add_the_container_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(flags_module, "_shm_is_small", lambda: False)
+    built = build_flags("chrome", LaunchOptions(user_data_dir=tmp_path))
+    assert "--disable-dev-shm-usage" not in built
 
 
 def test_validate_rejects_automation_flag() -> None:

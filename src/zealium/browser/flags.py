@@ -7,6 +7,7 @@ refused: they are detectable and they alter behaviour the profile claims to have
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,6 +28,7 @@ ALLOWED: frozenset[str] = frozenset(
         "window-size",
         "proxy-server",
         "headless",
+        "disable-dev-shm-usage",
     }
 )
 
@@ -78,8 +80,22 @@ def build_flags(executable: str, options: LaunchOptions) -> list[str]:
         flags.append("--headless=new")
     if options.debug_port:
         flags.append(f"--remote-debugging-port={options.debug_port}")
+    if _shm_is_small():
+        flags.append("--disable-dev-shm-usage")
     validate(flags)
     return flags
+
+
+def _shm_is_small() -> bool:
+    """Containers often ship 64 MB of /dev/shm; Chrome needs more than that."""
+
+    if not os.path.isdir("/dev/shm"):
+        return True
+    try:
+        stats = os.statvfs("/dev/shm")
+    except OSError:
+        return True
+    return stats.f_blocks * stats.f_frsize < 256 * 1024 * 1024
 
 
 def validate(flags: list[str]) -> None:
