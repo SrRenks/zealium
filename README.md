@@ -7,7 +7,7 @@ Status: 1.0.0. Linux x86_64 with Chrome stable. Windows and macOS are not suppor
 ## Install
 
 ```bash
-pip install .            # from a checkout, until the first PyPI release
+pip install zealium==1.0.0
 zealium install          # optional: Chrome for Testing into ~/.zealium/browsers
 export ZEALIUM_CHROME=/path/to/chrome
 ```
