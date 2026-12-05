@@ -67,3 +67,17 @@ def test_identity_schema_is_versioned(tmp_path: Path) -> None:
     loaded = store.get("schema")
     assert loaded.identity.schema == 1
     assert profile.identity.schema == 1
+
+
+def test_pid_alive_accepts_the_current_process() -> None:
+    import os
+
+    from zealium.browser.profile_store import _pid_alive
+
+    assert _pid_alive(os.getpid()) is True
+
+
+def test_pid_alive_rejects_an_absent_pid() -> None:
+    from zealium.browser.profile_store import _pid_alive
+
+    assert _pid_alive(4194305) is False

@@ -184,6 +184,8 @@ def _atomic_write(path: Path, content: str) -> None:
 def _pid_alive(pid: int) -> bool:
     if pid <= 0:
         return False
+    if os.name == "nt":
+        return _pid_alive_windows(pid)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -193,3 +195,23 @@ def _pid_alive(pid: int) -> bool:
     except OSError:
         return True
     return True
+
+
+def _pid_alive_windows(pid: int) -> bool:
+    """Probe a Windows process without os.kill, which would terminate it."""
+
+    import ctypes
+
+    still_active = 259
+    access = 0x1000 | 0x00100000  # PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE
+    kernel32 = ctypes.windll.kernel32
+    handle = kernel32.OpenProcess(access, False, pid)
+    if not handle:
+        return False
+    try:
+        exit_code = ctypes.c_ulong()
+        if not kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+            return True
+        return exit_code.value == still_active
+    finally:
+        kernel32.CloseHandle(handle)
