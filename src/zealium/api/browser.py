@@ -44,6 +44,7 @@ class Browser:
         self._process: asyncio.subprocess.Process | None = None
         self._pages: list[Page] = []
         self._log_path = None
+        self._relay = None
 
     def __repr__(self) -> str:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
@@ -62,6 +63,7 @@ class Browser:
             launched = await self._launcher.launch(self.profile, headless=self._headless)
             self._process = launched.process
             self._log_path = launched.log_path
+            self._relay = launched.relay
             self._connection = Connection(launched.transport)
             launched.transport.start(
                 self._connection.receive,
@@ -131,6 +133,10 @@ class Browser:
         self._process = None
         if process is not None:
             await stop_process(process)
+        relay = self._relay
+        self._relay = None
+        if relay is not None:
+            await relay.close()
         self._lock.release()
 
     def _require_connection(self) -> Connection:

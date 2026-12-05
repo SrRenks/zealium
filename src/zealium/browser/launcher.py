@@ -11,7 +11,8 @@ from pathlib import Path
 
 from ..cdp.pipe import PipeTransport
 from ..errors import LaunchError, Unsupported
-from ..types import Profile
+from ..network.relay import ProxyRelay
+from ..types import Profile, ProxySpec
 from .flags import LaunchOptions, build_flags
 
 _CHROME_NAMES = (
@@ -32,6 +33,7 @@ class Launched:
     transport: PipeTransport
     profile: Profile
     log_path: Path | None = None
+    relay: ProxyRelay | None = None
 
 
 class Launcher:
@@ -41,15 +43,22 @@ class Launcher:
         self._executable = executable
 
     async def launch(self, profile: Profile, *, headless: bool = False) -> Launched:
+        _ensure_supported_platform()
         executable = resolve_executable(self._executable)
         _ensure_profile_dirs(profile)
-        options = _launch_options(profile, headless)
+        relay: ProxyRelay | None = None
+        proxy = _proxy_spec(profile)
+        if proxy is not None:
+            relay = await ProxyRelay(proxy).start()
+        options = _launch_options(profile, headless, relay)
         flags = build_flags(executable, options)
         log_path = profile.path / "browser.log"
         stderr_file = open(log_path, "ab")
         try:
             transport = await PipeTransport.spawn(flags, stderr=stderr_file)
         except OSError as exc:
+            if relay is not None:
+                await relay.close()
             raise LaunchError(
                 "the browser process could not be started",
                 context={"executable": executable, "error": str(exc)},
@@ -61,6 +70,7 @@ class Launcher:
             transport=transport,
             profile=profile,
             log_path=log_path,
+            relay=relay,
         )
 
 
@@ -93,18 +103,34 @@ def _candidates(override: str | None) -> list[str | None]:
     return candidates
 
 
-def _launch_options(profile: Profile, headless: bool) -> LaunchOptions:
+def _launch_options(profile: Profile, headless: bool, relay: ProxyRelay | None) -> LaunchOptions:
     identity = profile.identity
-    if identity.proxy is not None:
-        raise Unsupported(
-            "proxy support lands with the network layer; this build refuses to run direct",
-            context={"profile": profile.name},
-        )
     return LaunchOptions(
         user_data_dir=profile.user_data_dir,
+        proxy=relay.url if relay is not None else None,
         lang=identity.locale,
         accept_lang=_accept_language(identity.languages, identity.locale),
         headless=headless,
+    )
+
+
+def _proxy_spec(profile: Profile) -> ProxySpec | None:
+    proxy = profile.identity.proxy
+    if proxy is None:
+        return None
+    if isinstance(proxy, ProxySpec):
+        return proxy
+    return ProxySpec(url=str(proxy))
+
+
+def _ensure_supported_platform() -> None:
+    if sys.platform.startswith("linux"):
+        return
+    if os.environ.get("ZEALIUM_ALLOW_UNSUPPORTED_OS") == "1":
+        return
+    raise Unsupported(
+        "Zealium 1.0 supports Linux only",
+        context={"platform": sys.platform},
     )
 
 
