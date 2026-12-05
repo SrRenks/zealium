@@ -26,11 +26,12 @@ _CHROME_NAMES = (
 
 @dataclass(slots=True)
 class Launched:
-    """A running browser process and its CDP transport."""
+    """A running browser process, its CDP transport and its stderr log."""
 
     process: asyncio.subprocess.Process
     transport: PipeTransport
     profile: Profile
+    log_path: Path | None = None
 
 
 class Launcher:
@@ -44,14 +45,23 @@ class Launcher:
         _ensure_profile_dirs(profile)
         options = _launch_options(profile, headless)
         flags = build_flags(executable, options)
+        log_path = profile.path / "browser.log"
+        stderr_file = open(log_path, "ab")
         try:
-            transport = await PipeTransport.spawn(flags)
+            transport = await PipeTransport.spawn(flags, stderr=stderr_file)
         except OSError as exc:
             raise LaunchError(
                 "the browser process could not be started",
                 context={"executable": executable, "error": str(exc)},
             ) from exc
-        return Launched(process=transport.process, transport=transport, profile=profile)
+        finally:
+            stderr_file.close()
+        return Launched(
+            process=transport.process,
+            transport=transport,
+            profile=profile,
+            log_path=log_path,
+        )
 
 
 def resolve_executable(override: str | None = None) -> str:

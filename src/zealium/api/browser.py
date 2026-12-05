@@ -11,7 +11,7 @@ from ..browser.profile_store import ProfileLock
 from ..browser.supervisor import stop_process
 from ..cdp import targets
 from ..cdp.connection import Connection
-from ..errors import TargetClosed
+from ..errors import LaunchError, TargetClosed
 from ..identity.derive import resolve
 from ..identity.facts import GeoFacts, HostFacts
 from ..types import Capabilities, Identity, Policy, Profile
@@ -43,6 +43,7 @@ class Browser:
         self._connection: Connection | None = None
         self._process: asyncio.subprocess.Process | None = None
         self._pages: list[Page] = []
+        self._log_path = None
 
     def __repr__(self) -> str:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
@@ -60,13 +61,24 @@ class Browser:
         try:
             launched = await self._launcher.launch(self.profile, headless=self._headless)
             self._process = launched.process
+            self._log_path = launched.log_path
             self._connection = Connection(launched.transport)
             launched.transport.start(
                 self._connection.receive,
                 self._connection.closed_by_transport,
             )
-            self.version = await self._connection.send("Browser.getVersion")
-            self.host = await probe_host(self._connection)
+            try:
+                self.version = await self._connection.send("Browser.getVersion", timeout=15.0)
+                self.host = await probe_host(self._connection)
+            except BaseException as exc:
+                await self._shutdown()
+                raise LaunchError(
+                    "the browser failed during startup",
+                    context={
+                        "cause": str(exc),
+                        "stderr": _log_tail(self._log_path),
+                    },
+                ) from exc
             self.identity = resolve(
                 self.profile.name,
                 self.profile.identity,
@@ -148,3 +160,15 @@ class Browser:
 
         browser = cls(profile, launcher, headless=headless, policy=policy, geo=geo)
         return await browser.start()
+
+
+def _log_tail(path, limit: int = 2000) -> str:
+    """Return the last bytes of the browser log, or an empty string."""
+
+    if path is None:
+        return ""
+    try:
+        data = path.read_bytes()[-limit:]
+    except OSError:
+        return ""
+    return data.decode("utf-8", "replace")
