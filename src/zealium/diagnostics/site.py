@@ -20,9 +20,10 @@ _BODY = (
 class DoctorSite:
     """A one-page HTTP server on loopback."""
 
-    def __init__(self) -> None:
+    def __init__(self, body: bytes | None = None) -> None:
         self._server: asyncio.AbstractServer | None = None
         self._port = 0
+        self._body = body or _BODY
 
     @property
     def url(self) -> str:
@@ -49,11 +50,11 @@ class DoctorSite:
         head = (
             b"HTTP/1.1 200 OK\r\n"
             b"Content-Type: text/html; charset=utf-8\r\n"
-            b"Content-Length: " + str(len(_BODY)).encode() + b"\r\n"
+            b"Content-Length: " + str(len(self._body)).encode() + b"\r\n"
             b"Connection: close\r\n\r\n"
         )
         try:
-            writer.write(head + _BODY)
+            writer.write(head + self._body)
             await writer.drain()
         finally:
             writer.close()
