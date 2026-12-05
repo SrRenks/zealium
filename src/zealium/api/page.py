@@ -11,6 +11,7 @@ from ..cdp.targets import close_target
 from ..errors import CdpError, Unsupported
 from ..identity.apply import apply_overrides
 from ..identity.facts import HostFacts
+from ..stealth.injector import Injector
 from ..types import Identity, Policy
 
 _WAIT_EVENTS = {
@@ -30,6 +31,7 @@ class Page:
         self.policy: Policy | None = None
         self.identity: Identity | None = None
         self.host: HostFacts | None = None
+        self.injector: Injector | None = None
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -44,6 +46,8 @@ class Page:
 
     async def start(self) -> None:
         await self._session.send("Page.enable")
+        if self.injector is not None:
+            await self.injector.apply(self._session)
         if self.identity is not None and self.host is not None:
             await apply_overrides(self._session, self.identity, self.host)
 

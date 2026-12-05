@@ -14,6 +14,7 @@ from ..cdp.connection import Connection
 from ..errors import LaunchError, TargetClosed
 from ..identity.derive import resolve
 from ..identity.facts import GeoFacts, HostFacts
+from ..stealth.injector import Injector
 from ..types import Capabilities, Identity, Policy, Profile
 from .page import Page
 
@@ -45,6 +46,7 @@ class Browser:
         self._pages: list[Page] = []
         self._log_path = None
         self._relay = None
+        self._injector = Injector()
 
     def __repr__(self) -> str:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
@@ -109,6 +111,7 @@ class Browser:
         page.policy = self.policy
         page.identity = self.identity
         page.host = self.host
+        page.injector = self._injector
         await page.start()
         self._pages.append(page)
         if url is not None:

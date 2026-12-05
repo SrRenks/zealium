@@ -50,6 +50,8 @@ class FakeBrowser:
             self.reply(request, {})
         elif method == "Page.enable":
             self.reply(request, {})
+        elif method == "Page.addScriptToEvaluateOnNewDocument":
+            self.reply(request, {"identifier": "1"})
         elif method == "Page.getFrameTree":
             self.reply(request, {"frameTree": {"frame": {"id": "F1", "url": self.url}}})
         elif method == "Page.navigate":
