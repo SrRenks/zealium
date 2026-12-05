@@ -2,7 +2,7 @@
 
 A Linux-first Chrome engine that drives a real browser over the Chrome DevTools pipe. No debug port, no Playwright, no pychrome. It resolves an identity that agrees with the machine and the exit geography, runs tasks, and measures what a page can actually see.
 
-Status: 1.0.0rc1. Linux x86_64 with Chrome stable. Windows and macOS are not supported in 1.0.
+Status: 1.0.0. Linux x86_64 with Chrome stable. Windows and macOS are not supported in 1.0.
 
 ## Install
 
