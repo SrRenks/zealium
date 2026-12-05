@@ -6,7 +6,7 @@ These are measured limits, not disclaimers.
 
 - Linux x86_64 only in 1.0. The launcher refuses other platforms unless `ZEALIUM_ALLOW_UNSUPPORTED_OS=1`, and no other platform is tested.
 - Chrome stable only. Edge on Linux is untested.
-- X11 input needs a real display. Wayland, Windows and macOS input are 1.1 work.
+- X11 input needs a real display. The Wayland backend goes through ydotool and needs `WAYLAND_DISPLAY`, the binary and its daemon; it is refused otherwise and was not verified on this machine. Windows and macOS input are not implemented.
 
 ## Identity
 
@@ -20,6 +20,7 @@ These are measured limits, not disclaimers.
 - Checkpoints store the URL, step index and extracted values. Cookies and storage are not restored on resume.
 - Challenge detection raises by policy. Wait and handoff policies are not implemented.
 - The scheduler has no rate limiting, proxy health checks or fleet orchestration.
+- Workers and service workers are not injected; the runtime attaches to page targets only. TLS/JA3 verification is not automated.
 - Locators resolve against visible controls; a text locator does not see bare text inside an unlisted element.
 
 ## Claims

@@ -67,6 +67,10 @@ class Page:
                 from ..human.x11 import X11Input
 
                 self._human = X11Input(self._session)
+            elif self.input_backend == "wayland":
+                from ..human.wayland import WaylandInput
+
+                self._human = WaylandInput(self._session)
             else:
                 self._human = HumanInput(self._session)
         return self._human
