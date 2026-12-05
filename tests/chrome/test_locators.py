@@ -20,6 +20,7 @@ pytestmark = [
 HTML = """<!doctype html><html><body>
 <label for="email">Email</label>
 <input id="email" type="email">
+<input id="name">
 <button id="go" onclick="window.__clicked = true">Sign in</button>
 <a href="#docs">Docs</a>
 </body></html>"""
@@ -39,6 +40,8 @@ def test_role_text_and_fill(tmp_path) -> None:
 
                 await page.get_by_role("textbox", name="Email").fill("user@example.com")
                 assert await page.evaluate("document.querySelector('#email').value") == "user@example.com"
+                await page.locator("#name").fill("olá")
+                assert await page.evaluate("document.querySelector('#name').value") == "olá"
 
                 await page.get_by_role("button", name="Sign in").click()
                 assert await page.evaluate("window.__clicked") is True
