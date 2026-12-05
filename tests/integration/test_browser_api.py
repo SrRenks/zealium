@@ -39,6 +39,12 @@ def test_browser_opens_navigates_and_closes(tmp_path: Path) -> None:
         try:
             assert browser.version["product"].startswith("FakeChrome")
             assert browser.capabilities.transport == "pipe"
+            assert browser.host is not None
+            assert browser.host.os == "linux"
+            assert browser.host.chrome_major == 999
+            assert browser.identity is not None
+            assert browser.identity.os == "linux"
+            assert browser.identity.locale == "en-US"
             page = await browser.new_page("https://example.test", wait="load")
             assert await page.title() == "Fake Title"
             assert await page.url() == "https://example.test"

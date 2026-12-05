@@ -58,9 +58,31 @@ class FakeBrowser:
             self.event(request, "Page.loadEventFired", {"timestamp": 0})
             self.event(request, "Page.domContentEventFired", {"timestamp": 0})
         elif method == "Runtime.evaluate":
-            self.reply(request, {"result": {"type": "string", "value": self.value(params)}})
+            expression = str(params.get("expression", ""))
+            if "webgl_vendor" in expression:
+                self.reply(request, {"result": {"type": "object", "value": self.probe()}})
+            else:
+                self.reply(request, {"result": {"type": "string", "value": self.value(params)}})
+        elif method in ("Emulation.setTimezoneOverride", "Emulation.setLocaleOverride"):
+            self.reply(request, {})
         else:
             self.reply(request, error={"code": -32601, "message": f"unknown method {method}"})
+
+    def probe(self) -> dict:
+        return {
+            "user_agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/999.0.0.0 Safari/537.36"
+            ),
+            "chrome_major": 999,
+            "platform": "Linux x86_64",
+            "language": "en-US",
+            "languages": ["en-US", "en"],
+            "timezone": "UTC",
+            "webgl_vendor": "Google Inc.",
+            "webgl_renderer": "ANGLE (Fake)",
+            "headless_hint": False,
+        }
 
     def value(self, params: dict) -> str:
         expression = params.get("expression", "")

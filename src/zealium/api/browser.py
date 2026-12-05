@@ -6,14 +6,16 @@ import asyncio
 from typing import Any
 
 from ..browser.launcher import Launcher
+from ..browser.probe import probe_host
 from ..browser.profile_store import ProfileLock
 from ..browser.supervisor import stop_process
 from ..cdp import targets
 from ..cdp.connection import Connection
 from ..errors import TargetClosed
-from ..types import Capabilities, Policy, Profile
+from ..identity.derive import resolve
+from ..identity.facts import GeoFacts, HostFacts
+from ..types import Capabilities, Identity, Policy, Profile
 from .page import Page
-
 
 
 class Browser:
@@ -26,11 +28,15 @@ class Browser:
         *,
         headless: bool = False,
         policy: Policy | None = None,
+        geo: GeoFacts | None = None,
     ) -> None:
         self.profile = profile
         self.policy = policy
+        self.geo = geo
         self.capabilities = Capabilities()
         self.version: dict[str, Any] = {}
+        self.host: HostFacts | None = None
+        self.identity: Identity | None = None
         self._launcher = launcher
         self._headless = headless
         self._lock = ProfileLock(profile)
@@ -42,7 +48,7 @@ class Browser:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
 
     async def start(self) -> "Browser":
-        """Launch the browser and complete the pipe handshake."""
+        """Launch the browser, handshake, probe the host and resolve identity."""
 
         self._lock.acquire()
         try:
@@ -54,6 +60,13 @@ class Browser:
                 self._connection.closed_by_transport,
             )
             self.version = await self._connection.send("Browser.getVersion")
+            self.host = await probe_host(self._connection)
+            self.identity = resolve(
+                self.profile.name,
+                self.profile.identity,
+                self.host,
+                self.geo,
+            )
         except BaseException:
             await self._shutdown()
             raise
@@ -62,6 +75,7 @@ class Browser:
             headful=not self._headless,
             chrome_version=str(self.version.get("product", "")),
             persistent=self.profile.persistent,
+            gpu_renderer=self.host.gpu_renderer if self.host else None,
         )
         return self
 
@@ -73,6 +87,8 @@ class Browser:
         session = await targets.attach(connection, target_id)
         page = Page(connection, session, target_id)
         page.policy = self.policy
+        page.identity = self.identity
+        page.host = self.host
         await page.start()
         self._pages.append(page)
         if url is not None:
@@ -120,9 +136,9 @@ class Browser:
         *,
         headless: bool = False,
         policy: Policy | None = None,
+        geo: GeoFacts | None = None,
     ) -> "Browser":
         """Construct and start a browser in one call."""
 
-        browser = cls(profile, launcher, headless=headless, policy=policy)
+        browser = cls(profile, launcher, headless=headless, policy=policy, geo=geo)
         return await browser.start()
-

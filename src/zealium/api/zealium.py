@@ -5,6 +5,7 @@ from __future__ import annotations
 from ..browser.launcher import Launcher
 from ..browser.profile_store import ProfileStore
 from ..errors import Unsupported
+from ..network.geo import EnvGeoResolver, GeoResolver
 from ..types import Identity, Policy, Profile
 from .browser import Browser
 
@@ -19,6 +20,7 @@ class Zealium:
         executable: str | None = None,
         transport: str = "pipe",
         debug: bool = False,
+        geo: GeoResolver | None = None,
     ) -> None:
         if transport != "pipe":
             raise Unsupported(
@@ -28,6 +30,7 @@ class Zealium:
         self._store = ProfileStore(profiles_dir)
         self._launcher = Launcher(executable)
         self._browsers: list[Browser] = []
+        self._geo = geo or EnvGeoResolver()
         self.debug = debug
 
     @property
@@ -59,7 +62,8 @@ class Zealium:
             )
         resolved = self.profile(profile) if isinstance(profile, str) else profile
         resolved = self._store.create(resolved.name, identity=resolved.identity)
-        browser = Browser(resolved, self._launcher, headless=headless, policy=policy)
+        geo = await self._geo.resolve()
+        browser = Browser(resolved, self._launcher, headless=headless, policy=policy, geo=geo)
         await browser.start()
         self._browsers.append(browser)
         return browser

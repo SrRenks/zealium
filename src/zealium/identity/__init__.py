@@ -6,8 +6,16 @@ any combination that contradicts those facts. A contradiction is an error, not
 something to paper over with a patch.
 """
 
+from .apply import apply_overrides
 from .constraints import validate, violations
 from .derive import resolve
 from .facts import GeoFacts, HostFacts
 
-__all__ = ["GeoFacts", "HostFacts", "resolve", "validate", "violations"]
+__all__ = [
+    "GeoFacts",
+    "HostFacts",
+    "apply_overrides",
+    "resolve",
+    "validate",
+    "violations",
+]

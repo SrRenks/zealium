@@ -9,7 +9,9 @@ from ..cdp.connection import Connection
 from ..cdp.session import Session
 from ..cdp.targets import close_target
 from ..errors import CdpError, Unsupported
-from ..types import Policy
+from ..identity.apply import apply_overrides
+from ..identity.facts import HostFacts
+from ..types import Identity, Policy
 
 _WAIT_EVENTS = {
     "load": "Page.loadEventFired",
@@ -26,6 +28,8 @@ class Page:
         self._target_id = target_id
         self._closed = False
         self.policy: Policy | None = None
+        self.identity: Identity | None = None
+        self.host: HostFacts | None = None
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -40,6 +44,8 @@ class Page:
 
     async def start(self) -> None:
         await self._session.send("Page.enable")
+        if self.identity is not None and self.host is not None:
+            await apply_overrides(self._session, self.identity, self.host)
 
     async def goto(self, url: str, *, wait: str = "load", timeout: float = 30.0) -> None:
         """Navigate and wait for the requested lifecycle state."""
