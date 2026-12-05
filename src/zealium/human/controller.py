@@ -8,12 +8,25 @@ from __future__ import annotations
 
 import asyncio
 import random
+from dataclasses import dataclass
 
 from ..cdp.session import Session
 from .trajectory import Point, trajectory
 from .typing import Keystroke, strokes_for
 
 _SHIFT_MODIFIER = 8
+
+
+@dataclass(frozen=True, slots=True)
+class _Key:
+    key: str
+    code: str
+    key_code: int
+
+
+_CONTROL = _Key("Control", "ControlLeft", 17)
+_SHIFT = _Key("Shift", "ShiftLeft", 16)
+_BACKSPACE = _Key("Backspace", "Backspace", 8)
 
 
 class HumanInput:
@@ -73,18 +86,45 @@ class HumanInput:
         point = Point(x, y) if x is not None and y is not None else self._position
         await self._mouse("mouseWheel", point.x, point.y, {"deltaX": 0, "deltaY": delta_y})
 
+    async def clear(self) -> None:
+        """Select all and delete, so a fill replaces the current value."""
+
+        await self._raw_key(_CONTROL, True, 2)
+        await self._raw_key(_Key("a", "KeyA", 65), True, 2, text="a")
+        await self._raw_key(_Key("a", "KeyA", 65), False, 2)
+        await self._raw_key(_CONTROL, False, 0)
+        await self._raw_key(_BACKSPACE, True, 0)
+        await self._raw_key(_BACKSPACE, False, 0)
+        await asyncio.sleep(self._pause(0.04, 0.01))
+
     async def _key(self, stroke: Keystroke, *, down: bool) -> None:
+        key = _Key(stroke.key, stroke.code, stroke.key_code)
+        await self._raw_key(
+            key,
+            down,
+            _SHIFT_MODIFIER if stroke.shift else 0,
+            text=stroke.text,
+        )
+
+    async def _raw_key(
+        self,
+        key: _Key,
+        down: bool,
+        modifiers: int = 0,
+        *,
+        text: str | None = None,
+    ) -> None:
         payload = {
             "type": "keyDown" if down else "keyUp",
-            "key": stroke.key,
-            "code": stroke.code,
-            "windowsVirtualKeyCode": stroke.key_code,
-            "nativeVirtualKeyCode": stroke.key_code,
-            "modifiers": _SHIFT_MODIFIER if stroke.shift else 0,
+            "key": key.key,
+            "code": key.code,
+            "windowsVirtualKeyCode": key.key_code,
+            "nativeVirtualKeyCode": key.key_code,
+            "modifiers": modifiers,
         }
-        if down:
-            payload["text"] = stroke.text
-            payload["unmodifiedText"] = stroke.text
+        if down and text is not None:
+            payload["text"] = text
+            payload["unmodifiedText"] = text
         await self._session.send("Input.dispatchKeyEvent", payload)
 
     async def _shift(self, down: bool) -> None:

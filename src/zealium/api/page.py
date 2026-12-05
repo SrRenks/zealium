@@ -9,6 +9,8 @@ from ..cdp.connection import Connection
 from ..cdp.session import Session
 from ..cdp.targets import close_target
 from ..errors import CdpError, Unsupported
+from ..agent.locator import Locator, Query
+from ..agent.observe import Snapshot, observe
 from ..human.controller import HumanInput
 from ..identity.apply import apply_overrides
 from ..identity.facts import HostFacts
@@ -42,6 +44,18 @@ class Page:
     @property
     def target_id(self) -> str:
         return self._target_id
+
+    def get_by_role(self, role: str, *, name: str | None = None, exact: bool = False) -> Locator:
+        return Locator(self, Query(role=role, name=name, exact=exact))
+
+    def get_by_text(self, text: str, *, exact: bool = False) -> Locator:
+        return Locator(self, Query(text=text, exact=exact))
+
+    def locator(self, css: str) -> Locator:
+        return Locator(self, Query(css=css))
+
+    async def snapshot(self) -> Snapshot:
+        return await observe(self)
 
     @property
     def human(self) -> HumanInput:
