@@ -10,12 +10,15 @@ import argparse
 import asyncio
 import json
 import os
+import sys
 from pathlib import Path
 
 from ._version import __version__
 from .api.zealium import Zealium
 from .browser.profile_store import ProfileStore
 from .diagnostics import run_doctor
+from .errors import InstallError
+from .installer import download_chrome_for_testing, install_archive
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -28,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
         return _list_profiles()
     if arguments.command == "doctor":
         return _doctor(arguments)
+    if arguments.command == "install":
+        return _install(arguments)
     parser.print_help()
     return 2
 
@@ -44,6 +49,11 @@ def _build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--json", action="store_true", help="print the report as JSON")
     doctor.add_argument("--executable", default=None, help="browser binary to use")
     doctor.add_argument("--profiles-dir", default="~/.zealium", help="profiles root")
+    install = subparsers.add_parser("install", help="install a browser build")
+    install.add_argument("--dest", default="~/.zealium/browsers", help="installation directory")
+    install.add_argument("--channel", default="stable", help="Chrome for Testing channel")
+    install.add_argument("--archive", default=None, help="install from a local zip instead")
+    install.add_argument("--sha256", default=None, help="expected archive digest")
     return parser
 
 
@@ -84,3 +94,21 @@ async def _run_doctor(arguments: argparse.Namespace) -> int:
             print(f"{status}  {check.name}: {check.detail}")
         print(f"score {report.score} ({report.passed}/{len(report.checks)})")
     return 0 if not report.failed else 1
+
+
+def _install(arguments: argparse.Namespace) -> int:
+    destination = Path(arguments.dest).expanduser()
+    try:
+        if arguments.archive:
+            binary = install_archive(
+                Path(arguments.archive).expanduser(),
+                destination,
+                expected_sha256=arguments.sha256,
+            )
+        else:
+            binary = download_chrome_for_testing(destination, channel=arguments.channel)
+    except InstallError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(binary)
+    return 0

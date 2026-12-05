@@ -61,6 +61,10 @@ class ProfileLocked(ZealiumError):
     """Another process holds the profile."""
 
 
+class InstallError(ZealiumError):
+    """A browser archive is missing, corrupt or unsafe to extract."""
+
+
 class ProfileError(ZealiumError):
     """The profile directory or identity file is unusable."""
 
