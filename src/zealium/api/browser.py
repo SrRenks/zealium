@@ -47,6 +47,12 @@ class Browser:
     def __repr__(self) -> str:
         return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
 
+    @property
+    def pid(self) -> int | None:
+        """Process id of the browser, or None before launch."""
+
+        return self._process.pid if self._process is not None else None
+
     async def start(self) -> "Browser":
         """Launch the browser, handshake, probe the host and resolve identity."""
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from pathlib import Path
 
 import pytest
 
@@ -28,6 +29,10 @@ def test_real_chrome_headless(tmp_path) -> None:
                 page = await browser.new_page("data:text/html,<title>smoke</title><h1>ok</h1>")
                 assert await page.title() == "smoke"
                 assert "ok" in await page.content()
+                assert browser.pid is not None
+                cmdline = Path(f"/proc/{browser.pid}/cmdline").read_bytes().decode(errors="replace")
+                assert "--remote-debugging-pipe" in cmdline
+                assert "--remote-debugging-port" not in cmdline
             finally:
                 await browser.close()
 
