@@ -20,7 +20,7 @@ These are measured limits, not disclaimers.
 - Checkpoints store the URL, step index and extracted values. Cookies and storage are not restored on resume.
 - Challenge detection raises by policy. Wait and handoff policies are not implemented.
 - The scheduler has no rate limiting, proxy health checks or fleet orchestration.
-- Workers and service workers are not injected; the runtime attaches to page targets only. TLS/JA3 verification is not automated.
+- Workers and service workers are not injected; see [decisions/D-S8-1.md](decisions/D-S8-1.md). TLS/JA3 verification is not automated; see [decisions/D-S8-2.md](decisions/D-S8-2.md).
 - Locators resolve against visible controls; a text locator does not see bare text inside an unlisted element.
 
 ## Claims
