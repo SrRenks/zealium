@@ -7,11 +7,15 @@ verification phase; advertising them early would be a placeholder.
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
 import os
 from pathlib import Path
 
 from ._version import __version__
+from .api.zealium import Zealium
 from .browser.profile_store import ProfileStore
+from .diagnostics import run_doctor
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -22,6 +26,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if arguments.command == "profiles":
         return _list_profiles()
+    if arguments.command == "doctor":
+        return _doctor(arguments)
     parser.print_help()
     return 2
 
@@ -32,6 +38,12 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("version", help="print the engine version")
     profiles = subparsers.add_parser("profiles", help="manage profiles")
     profiles.add_argument("action", choices=["list"], help="action to run")
+    doctor = subparsers.add_parser("doctor", help="measure a profile against its identity")
+    doctor.add_argument("--profile", required=True, help="profile name to open")
+    doctor.add_argument("--headless", action="store_true", help="run the browser headless")
+    doctor.add_argument("--json", action="store_true", help="print the report as JSON")
+    doctor.add_argument("--executable", default=None, help="browser binary to use")
+    doctor.add_argument("--profiles-dir", default="~/.zealium", help="profiles root")
     return parser
 
 
@@ -48,3 +60,27 @@ def _list_profiles() -> int:
     for name in names:
         print(name)
     return 0
+
+
+def _doctor(arguments: argparse.Namespace) -> int:
+    return asyncio.run(_run_doctor(arguments))
+
+
+async def _run_doctor(arguments: argparse.Namespace) -> int:
+    async with Zealium(
+        profiles_dir=arguments.profiles_dir,
+        executable=arguments.executable,
+    ) as engine:
+        browser = await engine.open(engine.profile(arguments.profile), headless=arguments.headless)
+        try:
+            report = await run_doctor(browser)
+        finally:
+            await browser.close()
+    if arguments.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        for check in report.checks:
+            status = "pass" if check.passed else "fail"
+            print(f"{status}  {check.name}: {check.detail}")
+        print(f"score {report.score} ({report.passed}/{len(report.checks)})")
+    return 0 if not report.failed else 1
