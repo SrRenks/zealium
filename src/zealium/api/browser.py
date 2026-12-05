@@ -1,0 +1,128 @@
+"""A browser process driven over a CDP pipe."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from ..browser.launcher import Launcher
+from ..browser.profile_store import ProfileLock
+from ..browser.supervisor import stop_process
+from ..cdp import targets
+from ..cdp.connection import Connection
+from ..errors import TargetClosed
+from ..types import Capabilities, Policy, Profile
+from .page import Page
+
+
+
+class Browser:
+    """One browser process, one pipe, many pages."""
+
+    def __init__(
+        self,
+        profile: Profile,
+        launcher: Launcher,
+        *,
+        headless: bool = False,
+        policy: Policy | None = None,
+    ) -> None:
+        self.profile = profile
+        self.policy = policy
+        self.capabilities = Capabilities()
+        self.version: dict[str, Any] = {}
+        self._launcher = launcher
+        self._headless = headless
+        self._lock = ProfileLock(profile)
+        self._connection: Connection | None = None
+        self._process: asyncio.subprocess.Process | None = None
+        self._pages: list[Page] = []
+
+    def __repr__(self) -> str:
+        return f"Browser(profile={self.profile.name!r}, version={self.version.get('product', '?')})"
+
+    async def start(self) -> "Browser":
+        """Launch the browser and complete the pipe handshake."""
+
+        self._lock.acquire()
+        try:
+            launched = await self._launcher.launch(self.profile, headless=self._headless)
+            self._process = launched.process
+            self._connection = Connection(launched.transport)
+            launched.transport.start(
+                self._connection.receive,
+                self._connection.closed_by_transport,
+            )
+            self.version = await self._connection.send("Browser.getVersion")
+        except BaseException:
+            await self._shutdown()
+            raise
+        self.capabilities = Capabilities(
+            transport="pipe",
+            headful=not self._headless,
+            chrome_version=str(self.version.get("product", "")),
+            persistent=self.profile.persistent,
+        )
+        return self
+
+    async def new_page(self, url: str | None = None, *, wait: str = "load") -> Page:
+        """Create a target, attach a session and return the page."""
+
+        connection = self._require_connection()
+        target_id = await targets.create_target(connection)
+        session = await targets.attach(connection, target_id)
+        page = Page(connection, session, target_id)
+        page.policy = self.policy
+        await page.start()
+        self._pages.append(page)
+        if url is not None:
+            await page.goto(url, wait=wait)
+        return page
+
+    @property
+    def pages(self) -> tuple[Page, ...]:
+        return tuple(page for page in self._pages if not page.closed)
+
+    async def close(self) -> None:
+        for page in list(self._pages):
+            await page.close(ignore=True)
+        await self._shutdown()
+
+    async def _shutdown(self) -> None:
+        connection = self._connection
+        self._connection = None
+        if connection is not None:
+            await connection.close()
+        process = self._process
+        self._process = None
+        if process is not None:
+            await stop_process(process)
+        self._lock.release()
+
+    def _require_connection(self) -> Connection:
+        if self._connection is None or self._connection.closed:
+            raise TargetClosed("browser is not running")
+        return self._connection
+
+    async def __aenter__(self) -> "Browser":
+        if self._connection is None:
+            await self.start()
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, traceback: object) -> None:
+        await self.close()
+
+    @classmethod
+    async def open(
+        cls,
+        profile: Profile,
+        launcher: Launcher,
+        *,
+        headless: bool = False,
+        policy: Policy | None = None,
+    ) -> "Browser":
+        """Construct and start a browser in one call."""
+
+        browser = cls(profile, launcher, headless=headless, policy=policy)
+        return await browser.start()
+

@@ -1,0 +1,76 @@
+"""Engine root: profile storage, browser launches, shutdown."""
+
+from __future__ import annotations
+
+from ..browser.launcher import Launcher
+from ..browser.profile_store import ProfileStore
+from ..errors import Unsupported
+from ..types import Identity, Policy, Profile
+from .browser import Browser
+
+
+class Zealium:
+    """Owns profile storage and the browsers started from it."""
+
+    def __init__(
+        self,
+        *,
+        profiles_dir: str = "~/.zealium",
+        executable: str | None = None,
+        transport: str = "pipe",
+        debug: bool = False,
+    ) -> None:
+        if transport != "pipe":
+            raise Unsupported(
+                "only the pipe transport is implemented; the port transport is debug-only",
+                context={"transport": transport},
+            )
+        self._store = ProfileStore(profiles_dir)
+        self._launcher = Launcher(executable)
+        self._browsers: list[Browser] = []
+        self.debug = debug
+
+    @property
+    def profiles_dir(self) -> str:
+        return str(self._store.root)
+
+    def profile(self, name: str, *, identity: Identity | None = None) -> Profile:
+        """Return a profile handle, creating the stored identity when given."""
+
+        profile = self._store.get(name, identity=identity)
+        if not profile.path.exists():
+            profile = self._store.create(name, identity=profile.identity)
+        return profile
+
+    async def open(
+        self,
+        profile: str | Profile,
+        *,
+        headless: bool = False,
+        input: str = "cdp",
+        policy: Policy | None = None,
+    ) -> Browser:
+        """Start a browser for a profile."""
+
+        if input != "cdp":
+            raise Unsupported(
+                "OS-level input lands with the human-input phase; this build is CDP-only",
+                context={"input": input},
+            )
+        resolved = self.profile(profile) if isinstance(profile, str) else profile
+        resolved = self._store.create(resolved.name, identity=resolved.identity)
+        browser = Browser(resolved, self._launcher, headless=headless, policy=policy)
+        await browser.start()
+        self._browsers.append(browser)
+        return browser
+
+    async def close(self) -> None:
+        for browser in list(self._browsers):
+            await browser.close()
+        self._browsers.clear()
+
+    async def __aenter__(self) -> "Zealium":
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, traceback: object) -> None:
+        await self.close()
