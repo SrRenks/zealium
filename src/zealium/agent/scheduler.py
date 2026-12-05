@@ -30,10 +30,12 @@ class Scheduler:
         *,
         concurrency: int = 1,
         checkpoint_dir: Path | None = None,
+        headless: bool = True,
     ) -> None:
         self._engine = engine
         self._limit = max(1, concurrency)
         self._checkpoint_dir = checkpoint_dir
+        self._headless = headless
 
     async def run(self, jobs: list[Job]) -> list[TaskResult]:
         semaphore = asyncio.Semaphore(self._limit)
@@ -50,7 +52,9 @@ class Scheduler:
         return [result for result in results if result is not None]
 
     async def _run_job(self, job: Job) -> TaskResult:
-        browser = await self._engine.open(self._engine.profile(job.profile))
+        browser = await self._engine.open(
+            self._engine.profile(job.profile), headless=self._headless
+        )
         try:
             page = await browser.new_page()
             try:
