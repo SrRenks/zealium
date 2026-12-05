@@ -67,9 +67,18 @@ class HumanInput:
         await asyncio.sleep(self._pause(0.07, 0.02))
         await self._mouse("mouseReleased", x, y, released)
 
+    async def insert_text(self, text: str) -> None:
+        """Insert text without key events, for input methods."""
+
+        await self._session.send("Input.insertText", {"text": text})
+        await asyncio.sleep(self._pause(0.05, 0.01))
+
     async def type_text(self, text: str) -> None:
         """Type a string with per-key dwell and flight times."""
 
+        if not text.isascii():
+            await self.insert_text(text)
+            return
         for stroke in strokes_for(text, self._rng, self._speed):
             if stroke.shift:
                 await self._shift(True)
