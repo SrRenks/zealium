@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import zipfile
 
 import pytest
@@ -23,7 +24,8 @@ def test_install_archive_records_digest_and_finds_binary(tmp_path) -> None:
     binary = install_archive(archive, destination, expected_sha256=sha256_file(archive))
     assert binary == destination / "chrome-linux64" / "chrome"
     assert (destination / "manifest.json").is_file()
-    assert binary.stat().st_mode & 0o111
+    if os.name != "nt":
+        assert binary.stat().st_mode & 0o111
 
 
 def test_checksum_mismatch_is_refused(tmp_path) -> None:
