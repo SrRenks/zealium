@@ -1,6 +1,6 @@
 [project]
 name = "zealium"
-version = "1.3.2"
+version = "1.3.3"
 description = "Chromium automation engine for coherent identities, stealth control and autonomous tasks."
 authors = [{name = "Renks"}]
 license = "MIT"
