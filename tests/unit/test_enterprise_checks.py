@@ -18,6 +18,9 @@ GOOD = {
     "locale": "en-US",
     "dpr": 1,
     "hardwareConcurrency": 8,
+    "anyPointer": [True, False, False],
+    "screen": [1366, 768],
+    "avail": [1366, 740],
 }
 
 

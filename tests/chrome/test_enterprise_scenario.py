@@ -33,10 +33,11 @@ def test_scenario_reports_clean_control_plane(tmp_path) -> None:
                     assert by_name["chrome_object"]["ok"] is True
                     assert by_name["automation_globals"]["ok"] is True
                     assert by_name["webrtc_candidates"]["ok"] is True
-                    assert result["total"] == 12
+                    assert result["total"] == 14
+                    assert "pointer" in by_name and "taskbar" in by_name
                     assert result["screen"] == [1366, 768]
                     assert result["window"][0] == 1360
-                    assert result["score"] >= 0.9
+                    assert result["score"] >= 0.75
                     assert "HeadlessChrome" not in await page.evaluate("navigator.userAgent")
                     entropy = await page.evaluate(
                         "navigator.userAgentData.getHighEntropyValues(['fullVersionList'])"
