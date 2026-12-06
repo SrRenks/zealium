@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-05)
+
+- Worker injection runtime: pages auto-attach child targets, and registered patches are injected into dedicated worker sessions through `Runtime.evaluate`. No stealth patch ships.
+- Per-domain rate limiting in the scheduler with a token bucket, plus job and per-host statistics.
+- TLS ClientHello capture on loopback with a JA3 parser, covered by a generated handshake and a real Chrome run.
+- `Page.screenshot`, and a public detector survey with redacted JSON and an indicative report.
+- Decision records D-S11-1 and D-S11-2.
+
 ## 1.1.0 (2026-12-05)
 
 - Task checkpoints now carry cookies, localStorage and sessionStorage; resume restores them into a fresh profile.
