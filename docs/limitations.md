@@ -14,6 +14,7 @@ These are measured limits, not disclaimers.
 - The strict tier is one real identity per host. Profiles on one host share the same platform, GPU and fonts; the engine labels that honestly instead of pretending otherwise.
 - Proxy relays are tested against local fake upstreams. No residential proxy was used in this run, so strict-tier behaviour behind a real exit is unverified.
 - Timezone and locale overrides apply only when they differ from the host.
+- WebRTC gathering is disabled by launch policy: `RTCPeerConnection` exists but no ICE candidates are produced. Sites that require media calls will not work; this is the stealth tradeoff recorded in D-S11-3.
 
 ## Tasks
 

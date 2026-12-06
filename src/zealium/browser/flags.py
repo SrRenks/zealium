@@ -22,7 +22,7 @@ ALLOWED: frozenset[str] = frozenset(
         "no-first-run",
         "no-default-browser-check",
         "disable-blink-features",
-        "force-webrtc-ip-handling-policy",
+        "webrtc-ip-handling-policy",
         "lang",
         "accept-lang",
         "window-size",
@@ -66,7 +66,7 @@ def build_flags(executable: str, options: LaunchOptions) -> list[str]:
         "--no-first-run",
         "--no-default-browser-check",
         "--disable-blink-features=AutomationControlled",
-        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+        "--webrtc-ip-handling-policy=disable_non_proxied_udp",
     ]
     if options.lang:
         flags.append(f"--lang={options.lang}")
