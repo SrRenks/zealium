@@ -41,6 +41,32 @@ Testing these would need a first-party zone or written approval, which is the S1
 
 The harness opens each page headless, waits four seconds after load, records title, vendor markers, iframe sources without query strings, visible text and an outcome, hashes a screenshot and discards the pixels. It writes one JSON per run and never submits a captcha.
 
+## Results (2026-12-06)
+
+One headless run per page, Chrome for Testing 158, direct exit, no accounts. Raw data: [benchmarks/enterprise/2026-12-06.json](../benchmarks/enterprise/2026-12-06.json).
+
+| Target | Outcome | Markers | Note |
+|---|---|---|---|
+| creepjs | loaded | none | WebRTC blocked. Headless flags visible: chromium true, 50 percent like headless, 67 percent headless. |
+| rebrowser | loaded | none | `runtimeEnableLeak` and `navigatorWebdriver` green. Tests that need an interaction trigger stayed grey. |
+| browserscan | challenge | recaptcha | The marker comes from a `google.com/recaptcha` iframe among Google ad iframes, not from the prose that mentions Turnstile and reCAPTCHA. |
+| pixelscan | loaded | none | Marketing shell loaded; the bot check needs interaction. |
+| fingerprintjs-oss | loaded | fingerprintjs | Visitor identifier page rendered. |
+| fingerprintjs-demo | loaded | fingerprintjs | Playground shell rendered. |
+| recaptcha-v3 | challenge | recaptcha | Widget present, no token submitted. |
+| recaptcha-v2 | challenge | recaptcha | Widget present, no checkbox solved. |
+| hcaptcha | challenge | hcaptcha, recaptcha | The reCAPTCHA marker comes from the compatibility URL, not a second widget. |
+| turnstile | challenge | cloudflare-turnstile | Widget present, no token submitted. |
+| arkose | challenge | arkose | FunCaptcha demo tenant rendered. |
+| browserleaks-tls | loaded | browserleaks | TLS capability table rendered. |
+
+## What the results mean
+
+- The control plane is quiet on the passive pages: no webdriver flag and no runtime-enable leak on the rebrowser page, and the local scenario checker agrees.
+- Challenge widgets are present where expected: reCAPTCHA, hCaptcha, Turnstile and Arkose. The harness records them and stops; nothing was solved or submitted.
+- Headless is visible. CreepJS flagged chromium, 50 percent like headless and 67 percent headless in the same run where WebRTC was blocked. That is the next engineering target, not a surprise.
+- Markers are evidence of an element, not a verdict about the visitor. Server-side scoring is not observable from the page.
+
 ## Limits
 
 - A marker is evidence that a widget or script is present, not a verdict about the visitor. Server-side decisions are not observable.
