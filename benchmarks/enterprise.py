@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Enterprise bot-detection scenario matrix.
 
-Visits public, account-free vendor demo and detection pages, records which
-vendor markers are present and what the page shows, and writes redacted JSON.
-It never solves a captcha; a challenge is recorded, not bypassed.
+Visits public, account-free demo and detection pages, records vendor markers
+from element attributes rather than prose, and writes redacted JSON. Captchas
+are recorded, never solved; screenshots are hashed, not published.
 """
 
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import ipaddress
 import json
 import os
 import platform
@@ -22,47 +24,84 @@ TARGETS = (
     ("creepjs", "https://abrahamjuliot.github.io/creepjs/"),
     ("rebrowser", "https://bot-detector.rebrowser.net/"),
     ("browserscan", "https://www.browserscan.net/bot-detection"),
-    ("pixelscan", "https://pixelscan.net/"),
-    ("fingerprintjs", "https://demo.fingerprint.com/"),
-    ("recaptcha-demo", "https://www.google.com/recaptcha/api2/demo"),
-    ("hcaptcha-demo", "https://accounts.hcaptcha.com/demo"),
-    ("turnstile-demo", "https://turnstile-demo.cloudflareworkers.com/"),
+    ("pixelscan", "https://pixelscan.net/bot-check"),
+    ("fingerprintjs-oss", "https://fingerprintjs.github.io/fingerprintjs/"),
+    ("fingerprintjs-demo", "https://demo.fingerprint.com/playground"),
+    ("recaptcha-v3", "https://recaptcha-demo.appspot.com/recaptcha-v3-request-scores.php"),
+    ("recaptcha-v2", "https://www.google.com/recaptcha/api2/demo"),
+    ("hcaptcha", "https://accounts.hcaptcha.com/demo"),
+    ("turnstile", "https://demo.turnstile.workers.dev/"),
+    ("arkose", "https://demo.arkoselabs.com/"),
     ("browserleaks-tls", "https://browserleaks.com/tls"),
 )
 SETTLE_SECONDS = 4.0
 
 MARKERS: dict[str, tuple[str, ...]] = {
-    "cloudflare-turnstile": ("cf-turnstile", "challenges.cloudflare.com", "turnstile"),
-    "recaptcha": ("recaptcha/api.js", "g-recaptcha", "grecaptcha"),
-    "hcaptcha": ("hcaptcha.com", "h-captcha", "hcaptcha"),
-    "datadome": ("datadome", "captcha-delivery.com"),
-    "akamai": ("akamai", "_abck", "bm_sz"),
-    "kasada": ("kasada", "kpsdk"),
-    "perimeterx-human": ("px-captcha", "_px", "perimeterx"),
-    "arkose": ("arkoselabs", "funcaptcha", "arkose"),
-    "fingerprintjs": ("fingerprintjs", "fpjs", "demo.fingerprint"),
-    "browserleaks": ("browserleaks",),
+    "cloudflare-turnstile": (r"challenges\.cloudflare\.com", r"cf-turnstile"),
+    "recaptcha": (r"google\.com/recaptcha", r"gstatic\.com/recaptcha", r"g-recaptcha"),
+    "hcaptcha": (r"hcaptcha\.com", r"h-captcha"),
+    "datadome": (r"captcha-delivery\.com",),
+    "kasada": (r"kpsdk",),
+    "perimeterx-human": (r"px-captcha", r"perimeterx"),
+    "arkose": (r"arkoselabs\.com", r"funcaptcha"),
+    "fingerprintjs": (r"fingerprintjs", r"fpjs"),
+    "browserleaks": (r"browserleaks",),
+}
+CHALLENGE_MARKERS = {
+    "cloudflare-turnstile",
+    "recaptcha",
+    "hcaptcha",
+    "datadome",
+    "kasada",
+    "perimeterx-human",
+    "arkose",
 }
 
+_ATTRIBUTES = re.compile(r'(?:src|href|class|id)="([^"]*)"', re.IGNORECASE)
 _IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 _IPV6 = re.compile(r"\b(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}\b")
 
 
 def detect_markers(html: str) -> list[str]:
-    """Return the vendor markers present in a page source."""
+    """Return vendor markers found in element attributes, not prose."""
 
-    lowered = html.lower()
+    haystack = " ".join(_ATTRIBUTES.findall(html)).lower()
     return sorted(
         name
-        for name, needles in MARKERS.items()
-        if any(needle in lowered for needle in needles)
+        for name, patterns in MARKERS.items()
+        if any(re.search(pattern, haystack) for pattern in patterns)
     )
 
 
-def redact(text: str) -> str:
-    """Replace IP addresses with a placeholder."""
+def _redact_match(match: re.Match[str]) -> str:
+    token = match.group(0)
+    try:
+        ipaddress.ip_address(token)
+    except ValueError:
+        return token
+    return "[redacted-ip]"
 
-    return _IPV6.sub("[redacted-ip]", _IPV4.sub("[redacted-ip]", text))
+
+def redact(text: str) -> str:
+    """Replace IP addresses and leave times and other colon text alone."""
+
+    return _IPV6.sub(_redact_match, _IPV4.sub(_redact_match, text))
+
+
+def _iframe_sources(sources: list[str]) -> list[str]:
+    return [redact(str(source).split("?")[0])[:300] for source in sources[:20]]
+
+
+def _outcome(record: dict) -> str:
+    if record["error"]:
+        return "error"
+    if CHALLENGE_MARKERS.intersection(record["markers"]):
+        return "challenge"
+    title = str(record["title"]).lower()
+    text = str(record["text"]).lower()
+    blocked = ("access denied" in text or "attention required" in text
+               or "just a moment" in title or "enable javascript and cookies" in text)
+    return "blocked" if blocked else "loaded"
 
 
 async def visit(engine, name: str, url: str, out: Path) -> dict:
@@ -74,7 +113,8 @@ async def visit(engine, name: str, url: str, out: Path) -> dict:
         "markers": [],
         "iframe_sources": [],
         "text": "",
-        "screenshot_withheld": True,
+        "outcome": "error",
+        "screenshot": {"captured": False, "published": False},
         "error": None,
     }
     try:
@@ -85,16 +125,23 @@ async def visit(engine, name: str, url: str, out: Path) -> dict:
             html = await page.content()
             record["title"] = redact(str(await page.title()))[:300]
             record["markers"] = detect_markers(str(html))
-            record["iframe_sources"] = [
-                redact(src)[:300]
-                for src in await page.evaluate(
-                    "Array.from(document.querySelectorAll('iframe')).map((f) => f.src).slice(0, 20)"
-                )
-            ]
-            record["text"] = redact(str(await page.evaluate("document.body ? document.body.innerText : ''")))[:3000]
-            await page.screenshot(str(out / f"{name}.png"))
+            sources = await page.evaluate(
+                "Array.from(document.querySelectorAll('iframe')).map((f) => f.src)"
+            )
+            record["iframe_sources"] = _iframe_sources(list(sources))
+            record["text"] = redact(
+                str(await page.evaluate("document.body ? document.body.innerText : ''"))
+            )[:3000]
+            png = await page.screenshot()
+            record["screenshot"] = {
+                "captured": True,
+                "published": False,
+                "sha256": hashlib.sha256(png).hexdigest(),
+                "bytes": len(png),
+            }
         except Exception as exc:
             record["error"] = f"{type(exc).__name__}: {exc}"[:500]
+        record["outcome"] = _outcome(record)
         return record
     finally:
         await browser.close()
@@ -123,6 +170,7 @@ def main() -> int:
         "chrome": executable,
         "residential_proxy": False,
         "captcha_solving": False,
+        "markers_from": "element_attributes",
         "runs": records,
     }
     destination = out / f"{stamp:%Y-%m-%d}.json"
