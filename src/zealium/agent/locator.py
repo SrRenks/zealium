@@ -126,6 +126,12 @@ class Locator:
             )
         await self._page.human.type_text(value)
 
+    async def set_input_files(self, *paths: str, timeout: float = 10.0) -> None:
+        """Point a file input at one or more local paths."""
+
+        node = await self._one(timeout)
+        await self._page.set_input_files(node.ref, [str(path) for path in paths])
+
     async def text_content(self) -> str:
         node = await self._one(10.0)
         return node.text
