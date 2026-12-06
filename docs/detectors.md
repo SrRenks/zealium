@@ -1,6 +1,6 @@
 # Public detector survey
 
-Date: 2026-12-06, one run. Machine: Linux 7.3.6, Chrome for Testing 158, headless tier, no residential proxy. The raw result is in [benchmarks/detectors/2026-12-06.json](../../benchmarks/detectors/2026-12-06.json); IP addresses are redacted. Screenshots were captured locally and are withheld because they contain the machine's public address.
+Date: 2026-12-06, two runs. Machine: Linux 7.3.6, Chrome for Testing 158, headless tier, no residential proxy. The first run was on 1.2.0 ([JSON](../../benchmarks/detectors/2026-12-06-1.2.0.json)); the rerun is on 1.2.1 ([JSON](../../benchmarks/detectors/2026-12-06-1.2.1.json)). IP addresses are redacted and screenshots are withheld because they contain the machine's public address.
 
 This is indicative, not a vendor score. One machine, one exit, one run, and the headless tier is the known-weak configuration.
 
@@ -11,13 +11,21 @@ This is indicative, not a vendor score. One machine, one exit, one run, and the 
 | CreepJS | Fingerprint and fuzzy IDs produced. Headless signals flagged. WebRTC host and server-reflexive candidates present. Timezone `America/Sao_Paulo`, locale `en-US`. |
 | Rebrowser detector | `runtimeEnableLeak` green, "No leak detected". `navigatorWebdriver` green. `viewport` green, different from automation defaults. Tests that need an interaction trigger stayed grey. |
 | Browserleaks JavaScript | JavaScript and inline scripts enabled. Screen 800×600 with letterboxing, viewport 765×437. System time GMT-0300, Brasilia Standard Time. Intl locale `en-US`. |
-| Browserleaks WebRTC | Public address visible, local address hidden, page reports "No Leak". `RTCPeerConnection` available. |
+| Browserleaks WebRTC | 1.2.0: public address visible, local address hidden, page reports "No Leak". |
+
+## Rerun on 1.2.1
+
+After the WebRTC policy fix, the same pages were visited again:
+
+- CreepJS reports host connection blocked and stun connection blocked, with zero candidate entries in the page text.
+- Browserleaks WebRTC shows no local or public address in its WebRTC section.
+- The rebrowser page kept its no-leak runtime result, and the headless signals remain visible.
 
 ## What this says
 
 - The control plane is quiet: the rebrowser page found no runtime-enable leak and no webdriver flag. That matches the engine design.
 - The headless tier is visible. CreepJS marks headless signals, and the default headless screen and viewport sizes are themselves unusual. Headful is the claimable tier; headless is a CI and server convenience with known limits.
-- ICE candidates appeared in CreepJS with host and server-reflexive entries. The launch at survey time used `--force-webrtc-ip-handling-policy`, which the follow-up showed to be ineffective: the effective switch is `--webrtc-ip-handling-policy`. See [decisions/D-S11-3.md](decisions/D-S11-3.md); the engine now gathers zero candidates in the local test.
+- ICE candidates appeared in CreepJS on the first run. The follow-up showed the launch used an ineffective switch; `--webrtc-ip-handling-policy` replaced it and the rerun reports blocked WebRTC with zero candidates. See [decisions/D-S11-3.md](decisions/D-S11-3.md).
 - Browserleaks reports no local-IP leak and shows the public address, which is what an unproxied browser does.
 
 ## Limits
