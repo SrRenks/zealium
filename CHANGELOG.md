@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-12-05)
+
+- WebRTC candidate exposure fixed: the launch now uses `--webrtc-ip-handling-policy=disable_non_proxied_udp`, which suppresses host and server-reflexive candidates; the previous force switch did not. Media calls will not connect, which is recorded as the tradeoff in D-S11-3.
+- Real-browser test asserts zero ICE candidates and a working `RTCPeerConnection` constructor.
+
 ## 1.2.0 (2026-12-05)
 
 - Worker injection runtime: pages auto-attach child targets, and registered patches are injected into dedicated worker sessions through `Runtime.evaluate`. No stealth patch ships.
