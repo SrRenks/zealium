@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from benchmarks.enterprise import detect_markers, redact
+from zealium.detection import detect_markers, redact
 
 
 def test_markers_come_from_element_attributes() -> None:
