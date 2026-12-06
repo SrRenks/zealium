@@ -29,3 +29,5 @@ benchmarks/detectors/*.png
 benchmarks/enterprise/profiles/
 
 benchmarks/rebrowser/profiles/
+
+benchmarks/compare/.venvs/
