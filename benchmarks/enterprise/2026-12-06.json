@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-06T02:16:25+00:00",
+  "machine": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+  "chrome": "/home/renks/.zealium/browsers/chrome-linux64/chrome",
+  "residential_proxy": false,
+  "captcha_solving": false,
+  "runs": [
+    {
+      "target": "creepjs",
+      "url": "https://abrahamjuliot.github.io/creepjs/",
+      "title": "CreepJS",
+      "markers": [
+        "fingerprintjs"
+      ],
+      "iframe_sources": [],
+      "text": "FP ID: 04198a8dcd2bf71055ed057727d8846a9e20dcfd7d625983b5778268e0896141\nFuzzy: 83df406dc62c8b8bc419492b4d046d98ff9605ceff6c08f844f5000000000000\n540.40 ms\nWebRTC9fb5dc85\nhost connection:\nblocked\nfoundation/ip:\nunsupported\nblocked\nsdp capabilities: 979f41d7\nstun connection:\nblocked\ndevices (3):\nmic, audio, webcam\n10.50ms\nTimezonec2dfd058\nBrasilia Standard Time\nAmerica, Sao Paulo\n-27028673612000\n180\n5.60ms\nIntl3b08612a\nen-US\nJuly at Brasilia Standard Time\nAmerican English\n21 million\nnext year\n0 or 1\none\n4.60ms\nHeadlesscb80eaa2\nchromium: true\n50% like headless: c3361113\n67% headless: f49f2dad\n0% stealth: 0c019315\nplatform hints:\nArial\n[redacted-ip]\n\n0.40ms\nResistanceeb6b354a\nprivacy: unknown\nsecurity: unknown\nmode: unknown\nextension: unknown\n220.40ms\nServiceWorkerGlobalScope\nWorker00c3cb75\nlang/timezone:\nen-US (1 US dollar)\nAmerica/Sao_Paulo (180)\nconfidence: moderate\ngpu:\nGoogle Inc. (Google)\nANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nuserAgent:\nMozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/[redacted-ip] Safari/537.36\ndevice:\nLinux (Linux x86_64)\nLinux x86_64\ncores: 16, ram: 16\nuserAgentData:\nChromium 158 (158.0.8127.107)\nLinux x86_64\n70.30ms\nWebGLd67988d0\nimages:25d5cd97\npixels:50875bab\nparams (78): 8f47f65c\nexts (65): 1f8bf7ca\ngpu:\nconfidence: moderate\nGoogle Inc. (Google)\nANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\n0.00ms\nScreenb0313e03\n...screen: 800 x 600\n....avail: 800 x 600\ntouch: false\ndepth: 24|24\nviewport:\n780\n780\n765\n580\n437\n437\nbrowser\nlandscape\nlandscape-primary\n1\n27.50ms\nCanvas 2deba29469\ndata: 1666b7f1\nrendering:\ntextMetrics:\n0.0030800584411621095\n\ud83d\ude00\u263a\u2049...\u2642\u25fc\u25aa\n84.50ms\nFonts7575a0dc\nload (5/51): Like undefined\napps: unsupported\n\"Noto Color Emoji\", \"Noto Sans Canadian Aboriginal Regular\", \"Noto Sans Gunjala Gondi Regular\", \"Noto Sans Masaram Gondi Regular\", \"Noto Serif Yezidi Regular\"\n\n0.017510630000000003\n\ud83d\ude00\u263a\u2049\u25b6\n2.40ms\nDOMRecta7a1d362\nelems A: 0.24583372172851561\nelems B: 0.24583372172851561\nrange A: 0.24583372172851561\nrange B: 0.24583372172851561\n0.017528118591308595\n\ud83d\ude00\u263a\u2049\u25b6\n9.20ms\nSVGRecta996a9b1\nbBox: 0.0682000015258789\nchar: 0.03736906280517578\nsubs: 0.024975050354003905\ntext: 0.024975050354003905\n0.00729770980834961\n\ud83d\ude00\u263a\u2049\u25b6\n23.70ms\nAudio7d6ffa37\nsum: 124.04347776696522\ngain: -20.538288116455078\nfreq: 164539.10746383667\ntime: 502.59992877283\ntrap: 0.90766859686868\nunique: 4735\ndata:f5d91537\ncopy:f5d91537\nvalues: dfc44fc6\nSpeech\nlocal (0): blocked\nremote (0): blocked\nlang (0): blocked\ndefault:\nblocked\n0.60ms\nMediad0ec3aa6\nmimes (10/12): 91101bd8\n3.20ms\nFeatures: 113-115+\nJS/DOM: df08a511 (v114-115)\nCSS: 379baeb6 (v114-115)\nWindow: eaef5763 (v113-115)\n2.70ms\nCSS Media Queriescb597810\n@media: 15a21ebb\nmatchMedia: 15a21ebb\ntouch device: unknown\nscreen query: 800 x 600\n4.70ms\nComputed Stylec5e433f1\nkeys (1410): 2bcab075\nsystem styles: 8d98ebe8\n0.30ms\nMathcf16cf40\nresults: details\n0.60ms\nError92b51d39\nresults: ",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "rebrowser",
+      "url": "https://bot-detector.rebrowser.net/",
+      "title": "rebrowser-bot-detector",
+      "markers": [],
+      "iframe_sources": [],
+      "text": "\ud83d\udd75\ufe0f rebrowser-bot-detector\nModern tests to detect automated browser behavior. See github repo for more details. How to properly run the tests?\nTest name\tTime since load\tNotes\n\u26aa\ufe0f dummyFn\t0.2 ms\tCall window.dummyFn() to test if you can access main world objects.\n\u26aa\ufe0f sourceUrlLeak\t0.8 ms\tCall document.getElementById('detections-json') to test sourceUrl leak.\n\u26aa\ufe0f mainWorldExecution\t0.9 ms\tCall document.getElementsByClassName('div') to trigger this test. If you did and the test wasn't triggered, then you're running it in an isolated world, which is safe and not detectable.\n\ud83d\udfe2 runtimeEnableLeak\t1.3 ms\tNo leak detected.\n\u26aa\ufe0f exposeFunctionLeak\t2.1 ms\tNo window.exposedFn. Use page.exposeFunction to trigger this test.\n\ud83d\udfe2 navigatorWebdriver\t2.4 ms\tNo webdriver presented.\n\ud83d\udfe2 viewport\t11.7 ms\tViewport is different from default values used in automation libraries.\n{\n  \"width\": 780,\n  \"height\": 437\n}\n\n\ud83d\udfe2 pwInitScripts\t12.6 ms\tNo window.__pwInitScripts detected.\n\ud83d\udfe2 platformMismatch\t14.3 ms\tUser agent, navigator.platform and client hints agree.\n{\n  \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/[redacted-ip] Safari/537.36\",\n  \"navigator.platform\": \"Linux x86_64\",\n  \"userAgentData.platform\": \"Linux\",\n  \"userAgentData.brands\": [\n    {\n      \"brand\": \"Not.A/Brand\",\n      \"version\": \"24\"\n    },\n    {\n      \"brand\": \"Chromium\",\n      \"version\": \"158\"\n    }\n  ],\n  \"activeTextLight\": \"rgb(255, 0, 0)\"\n}\n\n\ud83d\udfe2 mobileEmulation\t18 ms\tDesktop user agent, no mobile emulation detected.\n\ud83d\udfe2 documentInterception\t18.5 ms\tThe page was loaded over the network as usual.\n{\n  \"nextHopProtocol\": \"h2\",\n  \"transferSize\": 1540,\n  \"deliveryType\": \"\",\n  \"workerStart\": 0\n}\n\n\ud83d\udfe2 popupBlocking\t19.6 ms\tPopups without a click are blocked, as in a normal browser.\n\ud83d\udfe2 ipcFloodingProtection\t33.5 ms\tHistory updates are rate-limited, as in a normal browser.\n{\n  \"applied\": 200\n}\n\n\ud83d\udfe2 cdpBindingGlobals\t36 ms\tNo unnamed native functions on window.\n\ud83d\udd34 useragent\t59.1 ms\t\nGoogle Chrome is not presented in navigator.userAgentData. You might be using Google Chrome for Testing which is a red flag.\nTry to specify executablePath and use Google Chrome (stable channel).\n{\n  \"useragentVersionItems\": [\n    {\n      \"brand\": \"Chromium\",\n      \"version\": \"158.0.8127.107\"\n    }\n  ]\n}\n\n\ud83d\udd34 headless\t91.8 ms\t\n\ud83d\udd34 HeadlessChrome is in the user agent or navigator.userAgentData.brands.\n\ud83d\udfe1 No pointing device: (any-pointer: none) matches on a desktop user agent. That's the headless default, but a desktop without a mouse looks the same.\n\ud83d\udfe1 Screen is 800x600, the default screen size of headless Chrome (and of some virtual machines).\n\ud83d\udfe1 WebGL is rendered by SwiftShader (software). Current Chrome only does that in headless mode or with --enable-unsafe-swiftshader, which Playwright adds.\n{\n  \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/[redacted-ip] Safari/537.36\",\n  \"brands\": [\n    \"Not.A/Brand\",\n    \"Chromium\"\n  ],\n  \"windowChrome\": \"object\",\n  \"notif",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "browserscan",
+      "url": "https://www.browserscan.net/bot-detection",
+      "title": "BrowserScan - Robot Detection/WebDriver | BrowserScan",
+      "markers": [
+        "cloudflare-turnstile"
+      ],
+      "iframe_sources": [
+        "https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-9539682241706450&output=html&h=90&slotname=9200007362&adk=3319669244&adf=1471142792&pi=t.ma~as.9200007362&abgtt=6&w=736&fwrn=4&fwrnh=100&lmt=1796523346&rafmt=12&format=736x90&url=https%3A%2F%2Fwww.browserscan.net%2Fbot-detection&fwr=0&fwra",
+        "https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-9539682241706450&output=html&adk=1812271804&adf=3025194257&abgtt=6&lmt=1796523346&plat=1%3A8%2C2%3A16777224%2C3%3A2162688%2C4%3A2162688%2C9%3A32%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1048576%2C32%3A32%2C41%3A32%2C42%3A32%2C43",
+        "https://www.google.com/recaptcha/api2/aframe",
+        "https://googleads.g.doubleclick.net/pagead/html/r20261203/r20190131/zrt_lookup.html"
+      ],
+      "text": "Sign In\nHome\n>\nBot Detection\nTest Results:\nRobot\nWebdriver\nUser-Agent\nCDP\nNavigator\nBrowser bot detection guide\n\nBrowserScan detects automated activities on scripts or browsers. It analyzes various browser properties to determine whether the browser environment is controlled by a robot. Various human-machine verification products such as Cloudflare Turnstile and Google reCAPTCHA include this aspect of detection, which is usually divided into three categories:\n\nNormal bots - usually bots belonging to well-known search engines (Google, Bing, Baidu). It crawls websites to create a searchable index of content. A good bot can also be a monitoring or uptime checking tool.\nMalicious bots - Usually automated tools like Selenium, Puppeteer, Playwright or anything that pretends to be a good search bot. It can take over accounts, submit spam, steal passwords, scrape data, waste resources, and more.Discord bots.\nNo bots detected - the visitor could be a human using a regular browser.\nIdentification and bot detection\n\nThe combination of fingerprinting and bot detection gives you a powerful tool to protect against online fraud and produces the best results when used together.\n\nWebDriver\nNormal\nWebDriver Advance\nNormal\nSelenium\nNormal\nNightmareJS\nNormal\nPhantomJS\nNormal\nAwesomium\nNormal\nCef\nNormal\nCefSharp\nNormal\nCoaches\nNormal\nFMiner\nNormal\nBorn\nNormal\nPhantomas\nNormal\nRhino\nNormal\nWebdriverio\nNormal\nHeadless Chrome\nNormal\nChrome DevTools Protocol Detection\n\nDetectable use of developer tools to simulate browsers or control them via related developer protocols.\n\nCDP\nNormal\nDev Tool\nNormal\nNative Navigator\n\nDetect whether the Navigator is deceptive. Some browser plug-ins or robots will modify key attributes to achieve deception.\n\nmaxTouchPoints\n0\nscheduling\n\"[object Scheduling]\"\nuserActivation\n\"[object UserActivation]\"\ngeolocation\n\"[object Geolocation]\"\nink\n\"[object Ink]\"\ndoNotTrack\nmediaCapabilities\n\"[object MediaCapabilities]\"\npermissions\n\"[object Permissions]\"\nwebkitTemporaryStorage\n\"[object DeprecatedStorageQuota]\"\nwebkitPersistentStorage\n\"[object DeprecatedStorageQuota]\"\nwindowControlsOverlay\n\"[object WindowControlsOverlay]\"\nhardwareConcurrency\n16\ncookieEnabled\ntrue\nappCodeName\nMozilla\nappName\nNetscape\nappVersion\n5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/[redacted-ip] Safari/537.36\nplatform\nLinux x86_64\nproduct\nGecko\nproductSub\n20030107\nuserAgent\nMozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/[redacted-ip] Safari/537.36\nvendor\nGoogle Inc.\nvendorSub\nlanguage\nen-US\nlanguages\n[ \"en-US\", \"en\" ]\nonLine\ntrue\nwebdriver\nfalse\nplugins\n\"[object PluginArray]\"\nmimeTypes\n\"[object MimeTypeArray]\"\npdfViewerEnabled\ntrue\nconnection\n\"[object NetworkInformation]\"\ngetGamepads\nfunction getGamepads() { [native code] }\njavaEnabled\nfunction javaEnabled() { [native code] }\nsendBeacon\nfunction sendBeacon() { [native code] }\nvibrate\nfunction vibrate() { [native code] }\nmediaSession\n\"[object MediaSession]\"\nglob",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "pixelscan",
+      "url": "https://pixelscan.net/",
+      "title": "Pixelscan | Fast multi-check tool for detection analysis",
+      "markers": [],
+      "iframe_sources": [],
+      "text": "Products\nResources\nSpecial Offers\nCompany\nJoin Pixelscan Community\nBack\nFingerprint Check\n\nVerify your browser fingerprint\n\nCHECKERS\nIP Address Check\n\nSee your IP details\n\nIP Blacklist Check\n\nReviewing blacklist agent\n\nBot Verification\n\nVerify that a user is a human\n\nVPN Check\n\nTest and see the expected security\n\nTOOLS\nDNS Leak Test\n\nSecuring your DNS tunnel\n\nWebRTC Leak Test\n\nSecuring your WebRTC tunnel\n\nLocation Info\n\nProvide accurate location\n\nCookie Converter\n\nConvert Cookies into JSON\n\nAPPS\nProxy Checker\n\nVerify proxy quality\n\nAndroid Checker\n\nCheck your Android device\n\nBack\nRESOURCES\nPixelscan Blog\n\n400+ useful articles\n\nPixelscan Glossary\n\nThe detection dictionary\n\nGUIDES\nUltimate Antidetect Guide\nProxy Best Practices\nBEST PROXIES\nBest Proxy Providers\nBest Residential Proxies\nBest Mobile Proxies\nBest Telegram Proxies\nRECOMMENDED TOOLS\nBest Anti-Detect Browsers\nBest Cloud Phones Providers\nPhone Farming\nBack\nPixelscan Partners\n\nGet exclusive discounts from top services\n\nBEST DEALS\n20% OFF Multilogin\n\nLeading multi-account platform\n\n-35% Off NodeMaven\n\nStable and undetectable proxies\n\nBack\nCOMPANY INFO\nAbout Pixelscan\nContact Us\nSee\nWhat\nYour\nReveals\nAbout\nYou\n\nRun a free, instant scan to uncover your digital footprint. Check for VPN leaks, trackers, and fingerprinting to protect your privacy online.\n\nScan My Browser Now\nNo registration\n100% secure\nTakes 5 seconds\nClick \"Scan My Browser\"\n\nStart the free, no-installation scan\n\nReview Your Analysis\n\nGet a detailed report in seconds\n\nFix the Issues\n\nFollow our guided recommendations to enhance your privacy\n\nAll-In-One Privacy Diagnostics\nFingerprint Check\n\nVerify your browser fingerprint\n\nAndroid Checker\n\nCheck your Android device\n\nNew\nProxy Checker\n\nVerify proxy quality\n\nApp\nIP Address Check\n\nSee your IP details\n\nIP Blacklist Check\n\nReviewing blacklist agent\n\nVPN Check\n\nTest and see the expected security\n\nDNS Leak Test\n\nSecuring your DNS tunnel\n\nBot Verification\n\nVerify that user is a human\n\nLocation Info\n\nProvide accurate location\n\nWebRTC Leak Test\n\nSecuring your WebRTC tunnel\n\nCookie Converter\n\nConvert Cookies into JSON\n\nBlog\nStay ahead of detection\nView All Articles\nAntidetect Guide\nRecommended\nReddit Permanent Ban in 2026: Can You Get Around It and What Actually Works\n\nBanned from Reddit? Learn what a permanent ban covers, what Reddit says about ban evasion, how to appeal within six months and why new accounts get re-banned.\n\nProxies\nRecommended\nBest Residential Proxies in 2026: Pricing, IP Quality and Provider Comparison\n\nCompare eight residential proxy providers by price, IP pool, location coverage and session options. Learn how to test proxy quality with Pixelscan.\n\nAntidetect Guide\nRecommended\nBest Antidetect Browsers in 2026: 11 Tools Compared\n\nWe compared 11 antidetect browsers by price, proxies, cloud phones, automation and user ratings.\n\nMultiple Accounts\nRecommended\nBuy social media accounts: 11 marketplaces and what they sell\n\nCompare 11 social media account marketplaces, check cu",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "fingerprintjs",
+      "url": "https://demo.fingerprint.com/",
+      "title": "Fingerprint Demo | Explore 10+ Use Cases",
+      "markers": [
+        "fingerprintjs"
+      ],
+      "iframe_sources": [],
+      "text": "Contact sales\nGet started\nExplore Fingerprint Demos by Use Case\n\nDiscover the wide range of major use cases supported by Fingerprint, including a comprehensive demo that showcases both frontend and backend sample implementations with a persistent data layer for each use case.\n\nThis provides insights and practical guidance on how to effectively implement Fingerprint for the specific use case that is most relevant to your business.\n\nPlayground\n\nAnalyze your own browser with Fingerprint's identification and Smart Signals.\n\nTest and examine Fingerprint's signals including IP geolocation, browser bot detection, incognito mode detection, VPN detection, browser tampering detection, IP blocklist matching, and more.\n\nSee use case demo\nCoupon Fraud\n\nSafeguard campaign funds from abuse by implementing Fingerprint to identify bad faith users who repeatedly use coupon codes\n\nAccurately identify coupon fraud by signed-in customers or guests to ensure your marketing campaign yields its full potential.\n\nSee use case demo\nCredential Stuffing\n\nProtect your users against credential stuffing using Fingerprint's unique visitor ID provided for each user that visits your site.\n\nFingerprint's accurate identification prevents fraudsters from unauthorized account access, minimizing disruption for legitimate users.\n\nSee use case demo\nAccount Sharing\n\nUsers sharing their accounts can lead to security vulnerabilities and lost revenue.\n\nUse Fingerprint device intelligence to detect account sharing and prevent too many devices from using a single user account.\n\nSee use case demo\nPayment Fraud\n\nIdentify anonymous visitors behind every transaction. Use Fingerprint's Identification to recognize repeated card testing activity and link it to specific users. Protect your users and your business against various forms of payment fraud.\n\nSee use case demo\nLoan Risk\n\nValidate loan applications against prior submissions by users, whether they are anonymous or authenticated.\n\nUse Fingerprint to check for consistency between applications and ignore submissions from previously rejected applicants.\n\nSee use case demo\nPaywall\n\nAccurately identify returning users to provide limited access to your content and ensure users aren't able to exceed their predetermined limits.\n\nYour content limit for each user will work even if the user clears cookies or browses in incognito mode.\n\nSee use case demo\nPersonalization\n\nImprove user experience and boost sales by personalizing your website with Fingerprint device intelligence.\n\nProvide your visitors with their search history, interface customization, or a persistent shopping cart without having to rely on cookies or logins.\n\nSee use case demo\nWeb Scraping Prevention\n\nWeb scraping extracts data using automated scripts. Data that is valuable to competitors can be stolen, directly impacting your business.\n\nFingerprint Smart Signal bot detection offers advanced protection without compromising user experience or relying on IP-based solutions.\n\nSee use case dem",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "recaptcha-demo",
+      "url": "https://www.google.com/recaptcha/api2/demo",
+      "title": "ReCAPTCHA demo",
+      "markers": [
+        "recaptcha"
+      ],
+      "iframe_sources": [
+        "https://www.google.com/recaptcha/api2/anchor?ar=1&k=6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-&co=aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbTo0NDM.&hl=en&v=DqDoLJqJmjhqr0vRwNZ2MCHA&size=normal&sa=action&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=fr0jbysxvt84",
+        "",
+        "https://www.google.com/recaptcha/api2/bframe?hl=en&v=DqDoLJqJmjhqr0vRwNZ2MCHA&k=6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-&bft=0dAFcWeA6z-LQrxf1FC6ZCyEb_Q1QmHX7fofwqGjBIPoMmYgil7U-ifXl6lbPGe7oOOVAiBE1-FwZ8hgn3-w-kg4SH6p_EMEB2Ug&ca=true"
+      ],
+      "text": "Sample Form with ReCAPTCHA\nFirst Name\nLast Name\nEmail\n\nPick your favorite color:\n\nRed\nGreen",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "hcaptcha-demo",
+      "url": "https://accounts.hcaptcha.com/demo",
+      "title": "hCAPTCHA Demo",
+      "markers": [
+        "hcaptcha",
+        "recaptcha"
+      ],
+      "iframe_sources": [
+        "https://newassets.hcaptcha.com/captcha/v1/5709b5d202568c64611af441c4b884400a142a07/static/hcaptcha.html#frame=checkbox&id=0gppkvpj3u4m&host=accounts.hcaptcha.com&sentry=true&recaptchacompat=true&custom=False&hl=en&tplinks=on&andint=off&clientOptions=%7B%22sentry%22%3Atrue%2C%22reportapi%22%3A%22http",
+        "https://newassets.hcaptcha.com/captcha/v1/5709b5d202568c64611af441c4b884400a142a07/static/hcaptcha.html#frame=challenge&id=0gppkvpj3u4m&host=accounts.hcaptcha.com&sentry=true&recaptchacompat=true&custom=False&hl=en&tplinks=on&andint=off&clientOptions=%7B%22sentry%22%3Atrue%2C%22reportapi%22%3A%22htt"
+      ],
+      "text": "?hl=XXX Use this to change hl JS API parameter.\n?sitekey=XXX Use this to change sitekey.\n?secret=XXX Use this to change siteverify secret.\n?sitekey=XXX&secret=XXX Use this to change both.\n\n\n\nSample Form with hCAPTCHA\nForm Field (optional)",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "turnstile-demo",
+      "url": "https://turnstile-demo.cloudflareworkers.com/",
+      "title": "",
+      "markers": [],
+      "iframe_sources": [],
+      "text": "invalid hostname",
+      "screenshot_withheld": true,
+      "error": null
+    },
+    {
+      "target": "browserleaks-tls",
+      "url": "https://browserleaks.com/tls",
+      "title": "TLS Client Test - TLS Fingerprinting - BrowserLeaks",
+      "markers": [
+        "browserleaks"
+      ],
+      "iframe_sources": [],
+      "text": "Home Page\nIP Address\nJavaScript\nWebRTC Leak Test\nCanvas Fingerprint\nWebGL Report\nFont Fingerprinting\nGeolocation API\nFeatures Detection\nTLS Client Test\nContent Filters\nMore Tools\nSettings\nTLS Client Test\n\nThis page displays your web browser's SSL/TLS capabilities, including supported TLS protocols, cipher suites, extensions, and key exchange groups. It highlights any weak or insecure options and generates a TLS fingerprint in JA3/JA4 formats. Additionally, it tests how your browser handles insecure mixed content requests.\n\nYour Web Browser\nHTTP User-Agent\tMozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/[redacted-ip] Safari/537.36\nProtocol Support\nTLS 1.3\t\n\u2714\nEnabled\nTLS 1.2\t\n\u2714\nEnabled\nTLS 1.1\t\n\u2716\nDisabled (Good)\nTLS 1.0\t\n\u2716\nDisabled (Good)\nMixed Content Test\nActive Content\t\n\u2714\nBlocked\nPassive Content\t\n\u2714\nUpgraded to HTTPS\nTLS Fingerprint\nJA4\t\nt13d1518h2_8daaf6152771_4980c97edce0\n\nJA4_o\tt13d1518h2_acb858a92679_a2382ff2f048\nJA3\tb596326528e0397a7eee255c708bd2b3\nJA3_n\ta3a3161a080b73bda9cc285fb367fcc0\nTLS Handshake\ndec values\nTLS Protocol\t\n0x0304\nTLS 1.3\n\nCipher Suite\t\n0x1301\nTLS_AES_128_GCM_SHA256\nRecommended\nTLS 1.3\n\nKey Exchange\t\n0x11EC\nX25519MLKEM768\n\nSignature Scheme\t\n0x0403\necdsa_secp256r1_sha256\nEncrypted Client Hello\nECH Success\t\n\u2716\nFalse\nOuter SNI\ttls.browserleaks.com\nInner SNI\tn/a\nSupported Cipher Suites (in order as received)\n0x6A6A\nGREASE\n\n\n0x1301\nTLS_AES_128_GCM_SHA256\nRecommended\nTLS 1.3\n\n\n0x1302\nTLS_AES_256_GCM_SHA384\nRecommended\nTLS 1.3\n\n\n0x1303\nTLS_CHACHA20_POLY1305_SHA256\nRecommended\nTLS 1.3\n\n\n0xC02B\nTLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\nRecommended\nTLS 1.2\n\n\n0xC02F\nTLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\nRecommended\nTLS 1.2\n\n\n0xC02C\nTLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\nRecommended\nTLS 1.2\n\n\n0xC030\nTLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\nRecommended\nTLS 1.2\n\n\n0xCCA9\nTLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256\nRecommended\nTLS 1.2\n\n\n0xCCA8\nTLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256\nRecommended\nTLS 1.2\n\n\n0xC013\nTLS_ECDHE_RSA_WITH_AES_128_CBC_SHA\nCBC, SHA-1\nTLS 1.0,1.1,1.2\n\n\n0xC014\nTLS_ECDHE_RSA_WITH_AES_256_CBC_SHA\nCBC, SHA-1\nTLS 1.0,1.1,1.2\n\n\n0x009C\nTLS_RSA_WITH_AES_128_GCM_SHA256\nNO PFS\nTLS 1.2\n\n\n0x009D\nTLS_RSA_WITH_AES_256_GCM_SHA384\nNO PFS\nTLS 1.2\n\n\n0x002F\nTLS_RSA_WITH_AES_128_CBC_SHA\nNO PFS, CBC, SHA-1\nTLS 1.0,1.1,1.2\n\n\n0x0035\nTLS_RSA_WITH_AES_256_CBC_SHA\nNO PFS, CBC, SHA-1\nTLS 1.0,1.1,1.2\nSupported TLS Extensions (in order as received)\n\nTLS Extensions\t\n0x6A6A\nGREASE\n\n\n0x0005\nstatus_request\n\n\n0xFF01\nrenegotiation_info\n\n\n0xCA34\ntrust_anchors\n\n\n0x12E0\nunknown\n\n\n0x0033\nkey_share\n\n\n0x002B\nsupported_versions\n\n\n0x0012\nsigned_certificate_timestamp\n\n\n0x001B\ncompress_certificate\n\n\n0x000A\nsupported_groups\n\n\n0x000D\nsignature_algorithms\n\n\n0x0010\napplication_layer_protocol_negotiation\n\n\n0x0023\nsession_ticket\n\n\n0x002D\npsk_key_exchange_modes\n\n\n0x0000\nserver_name\n\n\n0x44CD\napplication_settings\n\n\n0xFE0D\nencrypted_client_hello\n\n\n0x000B\nec_point_formats\n\n\n0x0017\nextended_main_secret\n\n\n0x7A7A\nGREASE\n\napplication_laye",
+      "screenshot_withheld": true,
+      "error": null
+    }
+  ]
+}
