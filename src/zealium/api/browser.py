@@ -52,6 +52,7 @@ class Browser:
         self.injector = Injector()
         self.user_agent: str | None = None
         self.user_agent_metadata: dict | None = None
+        self.branded = False
         self.workers: list[Session] = []
         self.input_backend = "cdp"
         self._download_path: Path | None = None
@@ -75,6 +76,7 @@ class Browser:
             self._process = launched.process
             self._log_path = launched.log_path
             self._relay = launched.relay
+            self.branded = launched.branded
             self._connection = Connection(launched.transport)
             launched.transport.start(
                 self._connection.receive,
@@ -103,15 +105,16 @@ class Browser:
                     product = str(self.version.get("product", "Chrome"))
                     full = product.split("/")[-1]
                     major = full.split(".")[0]
+                    brands = [{"brand": "Chromium", "version": major}]
+                    full_list = [{"brand": "Chromium", "version": full}]
+                    if self.branded:
+                        brands.append({"brand": "Google Chrome", "version": major})
+                        full_list.append({"brand": "Google Chrome", "version": full})
+                    brands.append({"brand": "Not.A/Brand", "version": "24"})
+                    full_list.append({"brand": "Not.A/Brand", "version": "24.0.0.0"})
                     self.user_agent_metadata = {
-                        "brands": [
-                            {"brand": "Chromium", "version": major},
-                            {"brand": "Not.A/Brand", "version": "24"},
-                        ],
-                        "fullVersionList": [
-                            {"brand": "Chromium", "version": full},
-                            {"brand": "Not.A/Brand", "version": "24.0.0.0"},
-                        ],
+                        "brands": brands,
+                        "fullVersionList": full_list,
                         "fullVersion": full,
                         "platform": "Linux",
                         "platformVersion": "",

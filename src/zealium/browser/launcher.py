@@ -37,6 +37,7 @@ class Launched:
     profile: Profile
     log_path: Path | None = None
     relay: ProxyRelay | None = None
+    branded: bool = False
 
 
 class Launcher:
@@ -74,6 +75,7 @@ class Launcher:
             profile=profile,
             log_path=log_path,
             relay=relay,
+            branded=options.branded,
         )
 
 
@@ -106,8 +108,8 @@ def _candidates(override: str | None) -> list[str | None]:
     return candidates
 
 
-def _headless_user_agent(executable: str) -> str | None:
-    """Build a browser-wide UA so pages, workers and service workers agree."""
+def _version_text(executable: str) -> str | None:
+    """Return the binary's version output, or None when it cannot be read."""
 
     try:
         result = subprocess.run(
@@ -115,13 +117,28 @@ def _headless_user_agent(executable: str) -> str | None:
         )
     except (OSError, subprocess.SubprocessError):
         return None
-    match = re.search(r"(\d+\.\d+\.\d+\.\d+)", (result.stdout or "") + (result.stderr or ""))
+    return (result.stdout or "") + (result.stderr or "")
+
+
+def _user_agent_from_version(text: str | None) -> str | None:
+    """Build a browser-wide UA so pages, workers and service workers agree."""
+
+    match = re.search(r"(\d+\.\d+\.\d+\.\d+)", text or "")
     if not match:
         return None
     return (
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
         f"(KHTML, like Gecko) Chrome/{match.group(1)} Safari/537.36"
     )
+
+
+def _branded_from_version(text: str | None) -> bool:
+    """True when the binary is branded Google Chrome, not Chrome for Testing."""
+
+    lowered = (text or "").lower()
+    if "for testing" in lowered:
+        return False
+    return "google chrome" in lowered
 
 
 def _launch_options(
@@ -136,11 +153,13 @@ def _launch_options(
         headless=headless,
     )
     if headless:
+        version_text = _version_text(executable)
         options = replace(
             options,
             window_size="1360,740",
             screen_size="1366x768",
-            user_agent=_headless_user_agent(executable),
+            user_agent=_user_agent_from_version(version_text),
+            branded=_branded_from_version(version_text),
         )
     return options
 
