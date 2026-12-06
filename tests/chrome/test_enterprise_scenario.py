@@ -43,6 +43,13 @@ def test_scenario_reports_clean_control_plane(tmp_path) -> None:
                         "navigator.userAgentData.getHighEntropyValues(['fullVersionList'])"
                     )
                     assert entropy["fullVersionList"]
+                    brands = await page.evaluate(
+                        "navigator.userAgentData.brands.map((entry) => entry.brand)"
+                    )
+                    if browser.branded:
+                        assert "Google Chrome" in brands
+                    else:
+                        assert "Google Chrome" not in brands
                 finally:
                     await browser.close()
         finally:

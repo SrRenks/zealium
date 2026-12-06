@@ -58,6 +58,7 @@ class LaunchOptions:
     window_size: str | None = None
     screen_size: str | None = None
     user_agent: str | None = None
+    branded: bool = False
     headless: bool = False
     debug_port: int | None = None
 
