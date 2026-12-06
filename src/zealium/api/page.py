@@ -19,6 +19,7 @@ from ..identity.apply import apply_overrides
 from ..identity.facts import HostFacts
 from ..stealth.injector import Injector
 from ..types import Identity, Policy
+from .frame import Frame
 
 _WAIT_EVENTS = {
     "load": "Page.loadEventFired",
@@ -42,7 +43,7 @@ class Page:
         self.input_backend = "cdp"
         self.user_agent: str | None = None
         self.user_agent_metadata: dict | None = None
-        self._world_id: int | None = None
+        self._worlds: dict[str, int] = {}
         self._frame_id: str | None = None
 
     def __repr__(self) -> str:
@@ -159,7 +160,7 @@ class Page:
             )
         if waiter is not None:
             await waiter
-        self._world_id = None
+        self._worlds.clear()
         self._frame_id = None
 
     async def evaluate(self, expression: str, *, timeout: float = 30.0) -> Any:
@@ -176,18 +177,80 @@ class Page:
             raise CdpError(f"page evaluation failed: {text}", data=details)
         return result.get("result", {}).get("value")
 
-    async def _isolated_world(self) -> int:
-        if self._world_id is not None:
-            return self._world_id
+    async def _isolated_world(self, frame_id: str | None = None) -> int:
+        if frame_id is None:
+            frame_id = await self._main_frame_id()
+        if frame_id in self._worlds:
+            return self._worlds[frame_id]
+        created = await self._session.send(
+            "Page.createIsolatedWorld",
+            {"frameId": frame_id, "worldName": "zealium"},
+        )
+        context = int(created["executionContextId"])
+        self._worlds[frame_id] = context
+        return context
+
+    async def _main_frame_id(self) -> str:
         if self._frame_id is None:
             tree = await self._session.send("Page.getFrameTree")
             self._frame_id = str(tree["frameTree"]["frame"]["id"])
-        created = await self._session.send(
-            "Page.createIsolatedWorld",
-            {"frameId": self._frame_id, "worldName": "zealium"},
+        return self._frame_id
+
+    async def frames(self) -> list[Frame]:
+        """List every frame in the page, depth first."""
+
+        tree = await self._session.send("Page.getFrameTree")
+        frames: list[Frame] = []
+        stack = [tree["frameTree"]]
+        while stack:
+            node = stack.pop()
+            frame = node["frame"]
+            frames.append(
+                Frame(self, str(frame["id"]), str(frame.get("url", "")), str(frame.get("name", "")))
+            )
+            stack.extend(node.get("childFrames") or [])
+        return frames
+
+    async def evaluate_isolated_in_frame(self, frame_id: str, expression: str) -> Any:
+        """Evaluate in an isolated world scoped to a specific frame."""
+
+        context = await self._isolated_world(frame_id)
+        result = await self._session.send(
+            "Runtime.evaluate",
+            {
+                "expression": expression,
+                "contextId": context,
+                "returnByValue": True,
+                "awaitPromise": True,
+            },
         )
-        self._world_id = int(created["executionContextId"])
-        return self._world_id
+        details = result.get("exceptionDetails")
+        if details:
+            text = details.get("exception", {}).get("description") or details.get("text", "")
+            raise CdpError(f"frame evaluation failed: {text}", data=details)
+        return result.get("result", {}).get("value")
+
+    async def evaluate_handle_isolated(self, expression: str) -> str | None:
+        """Evaluate in the main isolated world and return an object handle id."""
+
+        context = await self._isolated_world()
+        result = await self._session.send(
+            "Runtime.evaluate",
+            {"expression": expression, "contextId": context, "returnByValue": False},
+        )
+        return result.get("result", {}).get("objectId")
+
+    async def set_input_files(self, ref: str, files: list[str]) -> None:
+        """Point a file input at the given local paths."""
+
+        object_id = await self.evaluate_handle_isolated(
+            f"document.querySelector({json.dumps(ref)})"
+        )
+        if not object_id:
+            raise LocatorError("file input did not resolve", context={"ref": ref})
+        await self._session.send(
+            "DOM.setFileInputFiles", {"files": files, "objectId": object_id}
+        )
 
     async def evaluate_isolated(self, expression: str, *, timeout: float = 30.0) -> Any:
         """Evaluate in an isolated world, invisible to the page's main world."""
@@ -209,7 +272,7 @@ class Page:
                 return result.get("result", {}).get("value")
             message = str(details.get("exception", {}).get("description") or details.get("text", ""))
             if attempt == 0 and "Cannot find context" in message:
-                self._world_id = None
+                self._worlds.clear()
                 continue
             raise CdpError(f"isolated evaluation failed: {message}", data=details)
         raise CdpError("isolated evaluation failed after recreating the world")
