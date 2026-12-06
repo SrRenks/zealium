@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (2026-12-06)
+
+- Automation now runs in an isolated world: locators, snapshots and task actions cannot be seen from the page's main world. `page.evaluate` and task `eval` steps stay main-world.
+- Client Hints brands follow the binary: stable Google Chrome presents Google Chrome, Chrome for Testing and Chromium stay unbranded.
+- Behaviour: scroll is split into weighted wheel phases, typing ends with a field pause, and `HumanInput.read()` adds a reading dwell.
+- New fingerprint coherence corpus over canvas, WebGL, fonts, text metrics, audio, codecs, screen and identity.
+- API breadth: `Page.frames()`, frame-scoped isolated evaluation, and `Locator.set_input_files`.
+- A five-tool head-to-head benchmark harness and report compare Playwright, Patchright, nodriver, Camoufox and Zealium.
+
 ## 1.3.3 (2026-12-06)
 
 - Client Hints `fullVersionList` is populated again on every headless launch, so detectors can read the browser version.
