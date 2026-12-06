@@ -22,3 +22,6 @@ Thumbs.db
 .worktrees/
 profiles/
 benchmarks/profiles/
+
+benchmarks/detectors/profiles/
+benchmarks/detectors/*.png
