@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (2026-12-05)
+
+- `Page.find(role=?, text=?, css=?)` resolves the best locator, ranks role above text and css, and returns a `Match` with the winning strategy and score.
+- Public enterprise scenario matrix (`benchmarks/enterprise.py`) with attribute-based vendor markers, IP redaction, hashed screenshots and an indicative report.
+- Local enterprise scenario checker (`zealium.diagnostics.enterprise`) covering webdriver, automation globals, headless UA, WebGL, plugins, language consistency, timezone, locale and ICE candidates.
+
 ## 1.2.1 (2026-12-05)
 
 - WebRTC candidate exposure fixed: the launch now uses `--webrtc-ip-handling-policy=disable_non_proxied_udp`, which suppresses host and server-reflexive candidates; the previous force switch did not. Media calls will not connect, which is recorded as the tradeoff in D-S11-3.
