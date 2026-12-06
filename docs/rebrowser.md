@@ -6,7 +6,7 @@ Raw data: [benchmarks/rebrowser/2026-12-06.json](../benchmarks/rebrowser/2026-12
 
 ## Green
 
-Fifteen checks pass: `dummyFn`, `sourceUrlLeak`, `runtimeEnableLeak`, `navigatorWebdriver`, `viewport`, `pwInitScripts`, `platformMismatch`, `mobileEmulation`, `documentInterception`, `popupBlocking`, `ipcFloodingProtection`, `cdpBindingGlobals`, `workerConsistency`, `nativeTampering`, `bypassCsp`, `storagePartitioning`.
+Sixteen checks pass: `dummyFn`, `sourceUrlLeak`, `runtimeEnableLeak`, `navigatorWebdriver`, `viewport`, `pwInitScripts`, `platformMismatch`, `mobileEmulation`, `documentInterception`, `popupBlocking`, `ipcFloodingProtection`, `cdpBindingGlobals`, `workerConsistency`, `nativeTampering`, `bypassCsp`, `storagePartitioning`.
 
 The important ones for this engine: no runtime-enable leak, no webdriver flag, native functions untouched, and the user agent, platform and client hints agree.
 
