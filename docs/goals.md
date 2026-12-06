@@ -208,9 +208,10 @@ The 1.0 run closed at S8. These stages continue the roadmap and carry their own 
 
 | Stage | Scope | Autonomy | Gate |
 |---|---|---|---|
-| S10 | 1.1.0 release: version, changelog, tag, PyPI, GitHub release | A, publish authorized | install verification |
+| S10 | 1.1.0 release: version, changelog, tag, PyPI, GitHub release | A, complete | install verification |
 | S11 | 1.2 backlog: worker injection runtime, TLS/JA3 harness, detector survey | A, complete | tests and a decision record per item |
-| S12 | Production validation with real proxies, accounts and targets | C | human-owned assets and risk acceptance |
-| S13 | Patched Chromium 2.0 | C | 32 GB of RAM or a cloud budget, plus release approval |
+| S12 | Enterprise scenarios, local scenario checker, detached-worker and headless hardening, releases 1.2.2 to 1.3.3 | A, complete | tests, detector records and decision records |
+| S13 | Production validation with real proxies, accounts and targets | C, not started | human-owned assets and risk acceptance |
+| S14 | Patched Chromium 2.0 | C, not started | 32 GB of RAM or a cloud budget, plus release approval |
 
-S10 is the current stage. S11 items stay as separate goals. S12 cannot start without real exits and accounts, and S13 cannot start without hardware or spend.
+S10 through S12 are complete. S12 was numbered before the enterprise work; the original table called it production validation, so this row now records the work that actually ran and the human-gated stages move to S13 and S14. S13 cannot start without real exits and accounts, and S14 cannot start without hardware or spend.
