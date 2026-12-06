@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-12-06)
+
+- Headless pages override the user agent to the browser's own string with `HeadlessChrome` replaced by `Chrome`, carrying `userAgentMetadata` so Client Hints brands stay populated.
+- Headless launches enable Vulkan ANGLE when `/dev/dri` exists, so GPU-capable machines report the real renderer instead of SwiftShader. Machines without a DRM device keep the software renderer.
+- The doctor accepts a hidden headless user agent in headless mode and still rejects a headless hint in headful mode.
+
 ## 1.3.0 (2026-12-05)
 
 - Enterprise scenario tooling: a public target matrix with attribute-based vendor markers, redacted JSON, hashed screenshots and a published indicative report.
