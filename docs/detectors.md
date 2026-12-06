@@ -1,6 +1,6 @@
 # Public detector survey
 
-Date: 2026-12-06, three runs. Machine: Linux 7.3.6, Chrome for Testing 158, headless tier, no residential proxy. The runs are on 1.2.0 ([JSON](../../benchmarks/detectors/2026-12-06-1.2.0.json)), 1.2.1 ([JSON](../../benchmarks/detectors/2026-12-06-1.2.1.json)) and 1.3.1 ([JSON](../../benchmarks/detectors/2026-12-06-1.3.1.json)). IP addresses are redacted and screenshots are withheld because they contain the machine's public address.
+Date: 2026-12-06, four runs. Machine: Linux 7.3.6, Chrome for Testing 158, headless tier, no residential proxy. The runs are on 1.2.0 ([JSON](../../benchmarks/detectors/2026-12-06-1.2.0.json)), 1.2.1 ([JSON](../../benchmarks/detectors/2026-12-06-1.2.1.json)), 1.3.1 ([JSON](../../benchmarks/detectors/2026-12-06-1.3.1.json)) and 1.3.2 ([JSON](../../benchmarks/detectors/2026-12-06-1.3.2.json)). IP addresses are redacted and screenshots are withheld because they contain the machine's public address.
 
 This is indicative, not a vendor score. One machine, one exit, one run, and the headless tier is the known-weak configuration.
 
@@ -28,6 +28,13 @@ After the user-agent and renderer changes:
 - Browserleaks reports a 1366×768 screen with a 1351×625 viewport instead of the letterboxed 800×600.
 - CreepJS drops its headless confidence from 67 percent to 33 percent. It still reports chromium true and flags some headless traits.
 - WebRTC stays blocked and the rebrowser result is unchanged.
+
+## Rerun on 1.3.2
+
+After the service-worker user-agent fix:
+
+- CreepJS headless confidence is 0 percent. The "like headless" heuristic still shows 50 percent, `chromium: true` remains, and WebRTC stays blocked.
+- Browserleaks keeps the 1366x768 screen and the rebrowser result is unchanged.
 
 ## What this says
 
