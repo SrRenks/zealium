@@ -52,6 +52,10 @@ def test_role_text_and_fill(tmp_path) -> None:
                 assert await page.evaluate("window.__clicked") is True
 
                 assert await page.locator("#email").count() == 1
+                shot = tmp_path / "page.png"
+                data = await page.screenshot(str(shot))
+                assert data[:8] == b"\x89PNG\r\n\x1a\n"
+                assert shot.read_bytes() == data
             finally:
                 await browser.close()
 
