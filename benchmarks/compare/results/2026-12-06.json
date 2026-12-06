@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-06T05:14:58+00:00",
+  "machine": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+  "chrome": "/home/renks/.zealium/browsers/chrome-linux64/chrome",
+  "residential_proxy": false,
+  "tools": [
+    "camoufox"
+  ],
+  "runs": [
+    {
+      "tool": "camoufox",
+      "trial": 1,
+      "scenario": {
+        "score": 0.786,
+        "passed": 11,
+        "total": 14,
+        "failed": [
+          "chrome_object",
+          "webrtc_candidates",
+          "taskbar"
+        ]
+      },
+      "creepjs": {
+        "like_headless": 13,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 15,
+        "red": 1,
+        "yellow": 0,
+        "not_run": 4,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "\ufe0f useragent": "na",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "\ufe0f documentInterception": "na",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "\ufe0f storagePartitioning": "na",
+          "cdpBindingGlobals": "pass",
+          "bypassCsp": "pass",
+          "headless": "pass",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass"
+        }
+      },
+      "startup_ms": 6577,
+      "errors": []
+    }
+  ]
+}

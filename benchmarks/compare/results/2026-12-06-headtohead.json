@@ -1,0 +1,263 @@
+{
+  "date": "2026-12-06T05:15:36+00:00",
+  "machine": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+  "chrome": "/home/renks/.zealium/browsers/chrome-linux64/chrome",
+  "residential_proxy": false,
+  "tools": [
+    "zealium",
+    "playwright",
+    "patchright",
+    "nodriver",
+    "camoufox"
+  ],
+  "runs": [
+    {
+      "tool": "zealium",
+      "trial": 1,
+      "scenario": {
+        "score": 0.857,
+        "passed": 12,
+        "total": 14,
+        "failed": [
+          "pointer",
+          "taskbar"
+        ]
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 2,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "yellow",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 381,
+      "errors": []
+    },
+    {
+      "tool": "playwright",
+      "trial": 1,
+      "scenario": {
+        "score": 0.643,
+        "passed": 9,
+        "total": 14,
+        "failed": [
+          "webdriver",
+          "headless_ua",
+          "webgl_renderer",
+          "webrtc_candidates",
+          "taskbar"
+        ]
+      },
+      "creepjs": {
+        "like_headless": 50,
+        "headless": 100,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 10,
+        "red": 8,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "fail",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "fail",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "yellow",
+          "ipcFloodingProtection": "fail",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 551,
+      "errors": []
+    },
+    {
+      "tool": "patchright",
+      "trial": 1,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webgl_renderer",
+          "webrtc_candidates",
+          "taskbar"
+        ]
+      },
+      "creepjs": {
+        "like_headless": 50,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 14,
+        "red": 5,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 676,
+      "errors": []
+    },
+    {
+      "tool": "nodriver",
+      "trial": 1,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "pointer",
+          "taskbar"
+        ]
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 3,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 364,
+      "errors": []
+    },
+    {
+      "tool": "camoufox",
+      "trial": 1,
+      "scenario": {
+        "score": 0.786,
+        "passed": 11,
+        "total": 14,
+        "failed": [
+          "chrome_object",
+          "webrtc_candidates",
+          "taskbar"
+        ]
+      },
+      "creepjs": {
+        "like_headless": 13,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 15,
+        "red": 1,
+        "yellow": 0,
+        "not_run": 4,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "\ufe0f useragent": "na",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "\ufe0f documentInterception": "na",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "\ufe0f storagePartitioning": "na",
+          "cdpBindingGlobals": "pass",
+          "bypassCsp": "pass",
+          "headless": "pass",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass"
+        }
+      },
+      "startup_ms": 3483,
+      "errors": []
+    }
+  ]
+}
