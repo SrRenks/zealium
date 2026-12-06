@@ -34,6 +34,8 @@ def test_scenario_reports_clean_control_plane(tmp_path) -> None:
                     assert by_name["automation_globals"]["ok"] is True
                     assert by_name["webrtc_candidates"]["ok"] is True
                     assert result["total"] == 12
+                    assert result["screen"] == [1366, 768]
+                    assert result["window"][0] == 1366
                 finally:
                     await browser.close()
         finally:

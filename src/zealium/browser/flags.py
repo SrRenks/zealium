@@ -26,6 +26,7 @@ ALLOWED: frozenset[str] = frozenset(
         "lang",
         "accept-lang",
         "window-size",
+        "screen-info",
         "proxy-server",
         "headless",
         "disable-dev-shm-usage",
@@ -52,6 +53,7 @@ class LaunchOptions:
     lang: str | None = None
     accept_lang: str | None = None
     window_size: str | None = None
+    screen_size: str | None = None
     headless: bool = False
     debug_port: int | None = None
 
@@ -74,6 +76,8 @@ def build_flags(executable: str, options: LaunchOptions) -> list[str]:
         flags.append(f"--accept-lang={options.accept_lang}")
     if options.window_size:
         flags.append(f"--window-size={options.window_size}")
+    if options.screen_size:
+        flags.append(f"--screen-info={{0,0 {options.screen_size}}}")
     if options.proxy:
         flags.append(f"--proxy-server={options.proxy}")
     if options.headless:
