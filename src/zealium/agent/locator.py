@@ -53,6 +53,15 @@ class Query:
     index: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Match:
+    """The winning node, the strategy that found it and its score."""
+
+    node: Node
+    strategy: str
+    score: float
+
+
 class Locator:
     """A deferred query for one or more page controls."""
 

@@ -13,6 +13,7 @@ __all__ = [
     "Domains",
     "Job",
     "Locator",
+    "Match",
     "Node",
     "RateLimit",
     "RunOptions",

@@ -11,8 +11,8 @@ from typing import Any
 from ..cdp.connection import Connection
 from ..cdp.session import Session
 from ..cdp.targets import close_target
-from ..errors import CdpError, Unsupported
-from ..agent.locator import Locator, Query
+from ..errors import CdpError, LocatorError, Unsupported
+from ..agent.locator import Locator, Match, Query
 from ..agent.observe import Snapshot, observe
 from ..human.controller import HumanInput
 from ..identity.apply import apply_overrides
@@ -56,6 +56,39 @@ class Page:
 
     def locator(self, css: str) -> Locator:
         return Locator(self, Query(css=css))
+
+    async def find(
+        self,
+        *,
+        role: str | None = None,
+        name: str | None = None,
+        text: str | None = None,
+        css: str | None = None,
+    ) -> Match:
+        """Resolve the best of several queries and report which one won."""
+
+        candidates: list[tuple[float, str, Locator]] = []
+        if role is not None:
+            candidates.append((1.0, "role", Locator(self, Query(role=role, name=name))))
+        if text is not None:
+            candidates.append((0.85, "text", Locator(self, Query(text=text))))
+        if css is not None:
+            candidates.append((0.6, "css", Locator(self, Query(css=css))))
+        if not candidates:
+            raise LocatorError("find needs at least one query")
+        found: list[Match] = []
+        for score, strategy, locator in candidates:
+            nodes = await locator._resolve()
+            if len(nodes) > 1:
+                raise LocatorError(
+                    "a query matched more than one node",
+                    context={"strategy": strategy},
+                )
+            if nodes:
+                found.append(Match(nodes[0], strategy, score))
+        if not found:
+            raise LocatorError("no query matched")
+        return max(found, key=lambda match: match.score)
 
     async def snapshot(self) -> Snapshot:
         return await observe(self)
