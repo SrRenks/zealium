@@ -29,6 +29,7 @@ Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=F
 - `get_by_role(role, *, name=None, exact=False) -> Locator`
 - `get_by_text(text, *, exact=False) -> Locator`
 - `locator(css) -> Locator`
+- `async find(*, role=None, name=None, text=None, css=None) -> Match`
 - `human` (`HumanInput` or `X11Input`): `move_to`, `click`, `type_text`, `scroll`, `clear`
 - `async close()`
 
@@ -37,6 +38,8 @@ Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=F
 `count`, `nth`, `click`, `fill`, `text_content`, `wait_for`.
 
 A locator that matches several nodes raises `LocatorError`; use `nth()` deliberately.
+
+`find()` tries the queries it was given and ranks role matches (1.0) above text (0.85) and css (0.6). It returns a `Match` with the node, the winning strategy and the score, and raises `LocatorError` when no query matches or one query is ambiguous.
 
 ## Tasks
 

@@ -9,6 +9,7 @@ from urllib.parse import quote
 import pytest
 
 from zealium import Zealium
+from zealium.errors import LocatorError
 
 EXECUTABLE = os.environ.get("ZEALIUM_CHROME")
 
@@ -50,6 +51,17 @@ def test_role_text_and_fill(tmp_path) -> None:
                 fallback = page.get_by_role("button", name="Missing").or_(page.locator("#go"))
                 await fallback.click()
                 assert await page.evaluate("window.__clicked") is True
+
+                best = await page.find(role="button", name="Sign in", css="#go")
+                assert best.strategy == "role"
+                assert best.score == 1.0
+                css_match = await page.find(css="#go")
+                assert css_match.strategy == "css"
+                assert css_match.score == 0.6
+                text_match = await page.find(text="Docs")
+                assert text_match.strategy == "text"
+                with pytest.raises(LocatorError):
+                    await page.find(role="button", name="Nothing")
 
                 assert await page.locator("#email").count() == 1
                 shot = tmp_path / "page.png"
