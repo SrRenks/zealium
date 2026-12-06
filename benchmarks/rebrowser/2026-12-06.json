@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-06T03:43:28+00:00",
+  "machine": "Linux-7.3.6-arch1-2-x86_64-with-glibc2.44",
+  "captcha_solving": false,
+  "runs": [
+    {
+      "url": "https://bot-detector.rebrowser.net/",
+      "before": [
+        {
+          "test": "\u26aa\ufe0f dummyFn",
+          "time": "0.2 ms",
+          "notes": "Call window.dummyFn() to test if you can access main world objects."
+        },
+        {
+          "test": "\u26aa\ufe0f sourceUrlLeak",
+          "time": "0.6 ms",
+          "notes": "Call document.getElementById('detections-json') to test sourceUrl leak."
+        },
+        {
+          "test": "\u26aa\ufe0f mainWorldExecution",
+          "time": "0.6 ms",
+          "notes": "Call document.getElementsByClassName('div') to trigger this test. If you did and the test wasn't triggered, then you're running it in an isolated world, which is safe and not detectable."
+        },
+        {
+          "test": "\ud83d\udfe2 runtimeEnableLeak",
+          "time": "0.8 ms",
+          "notes": "No leak detected."
+        },
+        {
+          "test": "\u26aa\ufe0f exposeFunctionLeak",
+          "time": "1.4 ms",
+          "notes": "No window.exposedFn. Use page.exposeFunction to trigger this test."
+        },
+        {
+          "test": "\ud83d\udfe2 navigatorWebdriver",
+          "time": "1.6 ms",
+          "notes": "No webdriver presented."
+        },
+        {
+          "test": "\ud83d\udfe2 viewport",
+          "time": "10.7 ms",
+          "notes": "Viewport is different from default values used in automation libraries.\n{\n  \"width\": 1366,\n  \"height\": 625\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 pwInitScripts",
+          "time": "11.4 ms",
+          "notes": "No window.__pwInitScripts detected."
+        },
+        {
+          "test": "\ud83d\udfe2 platformMismatch",
+          "time": "12.5 ms",
+          "notes": "User agent, navigator.platform and client hints agree.\n{\n  \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n  \"navigator.platform\": \"Linux x86_64\",\n  \"userAgentData.platform\": \"Linux\",\n  \"userAgentData.brands\": [\n    {\n      \"brand\": \"Chromium\",\n      \"version\": \"158\"\n    },\n    {\n      \"brand\": \"Not.A/Brand\",\n      \"version\": \"24\"\n    }\n  ],\n  \"activeTextLight\": \"rgb(255, 0, 0)\"\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 mobileEmulation",
+          "time": "15.5 ms",
+          "notes": "Desktop user agent, no mobile emulation detected."
+        },
+        {
+          "test": "\ud83d\udfe2 documentInterception",
+          "time": "15.9 ms",
+          "notes": "The page was loaded over the network as usual.\n{\n  \"nextHopProtocol\": \"h2\",\n  \"transferSize\": 1540,\n  \"deliveryType\": \"\",\n  \"workerStart\": 0\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 popupBlocking",
+          "time": "16.8 ms",
+          "notes": "Popups without a click are blocked, as in a normal browser."
+        },
+        {
+          "test": "\ud83d\udfe2 ipcFloodingProtection",
+          "time": "32.8 ms",
+          "notes": "History updates are rate-limited, as in a normal browser.\n{\n  \"applied\": 200\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 cdpBindingGlobals",
+          "time": "34.9 ms",
+          "notes": "No unnamed native functions on window."
+        },
+        {
+          "test": "\ud83d\udd34 useragent",
+          "time": "58.2 ms",
+          "notes": "Google Chrome is not presented in navigator.userAgentData. You might be using Google Chrome for Testing which is a red flag.\nTry to specify executablePath and use Google Chrome (stable channel).\n{\n  \"useragentVersionItems\": [\n    {\n      \"brand\": \"Chromium\",\n      \"version\": \"158.0.8127.107\"\n    }\n  ]\n}"
+        },
+        {
+          "test": "\ud83d\udfe1 headless",
+          "time": "84.1 ms",
+          "notes": "\ud83d\udfe1 No pointing device: (any-pointer: none) matches on a desktop user agent. That's the headless default, but a desktop without a mouse looks the same.\n{\n  \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n  \"brands\": [\n    \"Chromium\",\n    \"Not.A/Brand\"\n  ],\n  \"windowChrome\": \"object\",\n  \"notificationPermission\": \"default\",\n  \"notificationsQueryState\": \"prompt\",\n  \"anyPointer\": [\n    \"none\"\n  ],\n  \"screen\": \"1366x768\",\n  \"plugins\": 5,\n  \"pdfViewerEnabled\": true,\n  \"webglRenderer\": \"ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)\"\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 workerConsistency",
+          "time": "96.4 ms",
+          "notes": "navigator in a Web Worker matches the page.\n{\n  \"main\": {\n    \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n    \"platform\": \"Linux x86_64\",\n    \"languages\": [\n      \"en-US\",\n      \"en\"\n    ],\n    \"hardwareConcurrency\": 16,\n    \"brands\": [\n      {\n        \"brand\": \"Chromium\",\n        \"version\": \"158\"\n      },\n      {\n        \"brand\": \"Not.A/Brand\",\n        \"version\": \"24\"\n      }\n    ]\n  },\n  \"worker\": {\n    \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n    \"platform\": \"Linux x86_64\",\n    \"languages\": [\n      \"en-US\",\n      \"en\"\n    ],\n    \"hardwareConcurrency\": 16,\n    \"brands\": [\n      {\n        \"brand\": \"Chromium\",\n        \"version\": \"158\"\n      },\n      {\n        \"brand\": \"Not.A/Brand\",\n        \"version\": \"24\"\n      }\n    ]\n  }\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 nativeTampering",
+          "time": "104 ms",
+          "notes": "Native functions look untouched.\n{\n  \"tampered\": {},\n  \"automationFrames\": {},\n  \"iframeSharesRealm\": false\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 bypassCsp",
+          "time": "112.5 ms",
+          "notes": "Content Security Policy (CSP) is enabled, it's expected behavior."
+        },
+        {
+          "test": "\ud83d\udfe2 storagePartitioning",
+          "time": "2208.5 ms",
+          "notes": "Third-party storage is partitioned, as in a normal Chrome.\n{\n  \"otherOrigin\": \"https://rebrowser-bot-detector.pages.dev\"\n}"
+        }
+      ],
+      "after": [
+        {
+          "test": "\ud83d\udfe2 dummyFn",
+          "time": "3083.9 ms",
+          "notes": "window.dummyFn() was called! It means you can interact with main world objects."
+        },
+        {
+          "test": "\ud83d\udfe2 sourceUrlLeak",
+          "time": "3085.7 ms",
+          "notes": "Error stack doesn't contain anything suspicious.\nError: Detection Error\n    at testSourceUrlError (https://bot-detector.rebrowser.net/index.js?4:842:19)\n    at HTMLDocument.getElementById (https://bot-detector.rebrowser.net/index.js?4:880:7)\n    at <anonymous>:21:14\n    at <anonymous>:27:3"
+        },
+        {
+          "test": "\ud83d\udd34 mainWorldExecution",
+          "time": "3084.9 ms",
+          "notes": "You've called document.getElementsByClassName() in the main world. Use rebrowser-patches to run your scripts in an isolated world.\n{\n  \"args\": [\n    \"div\"\n  ]\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 runtimeEnableLeak",
+          "time": "0.8 ms",
+          "notes": "No leak detected."
+        },
+        {
+          "test": "\u26aa\ufe0f exposeFunctionLeak",
+          "time": "1.4 ms",
+          "notes": "No window.exposedFn. Use page.exposeFunction to trigger this test."
+        },
+        {
+          "test": "\ud83d\udfe2 navigatorWebdriver",
+          "time": "1.6 ms",
+          "notes": "No webdriver presented."
+        },
+        {
+          "test": "\ud83d\udfe2 viewport",
+          "time": "10.7 ms",
+          "notes": "Viewport is different from default values used in automation libraries.\n{\n  \"width\": 1366,\n  \"height\": 625\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 pwInitScripts",
+          "time": "11.4 ms",
+          "notes": "No window.__pwInitScripts detected."
+        },
+        {
+          "test": "\ud83d\udfe2 platformMismatch",
+          "time": "12.5 ms",
+          "notes": "User agent, navigator.platform and client hints agree.\n{\n  \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n  \"navigator.platform\": \"Linux x86_64\",\n  \"userAgentData.platform\": \"Linux\",\n  \"userAgentData.brands\": [\n    {\n      \"brand\": \"Chromium\",\n      \"version\": \"158\"\n    },\n    {\n      \"brand\": \"Not.A/Brand\",\n      \"version\": \"24\"\n    }\n  ],\n  \"activeTextLight\": \"rgb(255, 0, 0)\"\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 mobileEmulation",
+          "time": "15.5 ms",
+          "notes": "Desktop user agent, no mobile emulation detected."
+        },
+        {
+          "test": "\ud83d\udfe2 documentInterception",
+          "time": "15.9 ms",
+          "notes": "The page was loaded over the network as usual.\n{\n  \"nextHopProtocol\": \"h2\",\n  \"transferSize\": 1540,\n  \"deliveryType\": \"\",\n  \"workerStart\": 0\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 popupBlocking",
+          "time": "16.8 ms",
+          "notes": "Popups without a click are blocked, as in a normal browser."
+        },
+        {
+          "test": "\ud83d\udfe2 ipcFloodingProtection",
+          "time": "32.8 ms",
+          "notes": "History updates are rate-limited, as in a normal browser.\n{\n  \"applied\": 200\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 cdpBindingGlobals",
+          "time": "34.9 ms",
+          "notes": "No unnamed native functions on window."
+        },
+        {
+          "test": "\ud83d\udd34 useragent",
+          "time": "58.2 ms",
+          "notes": "Google Chrome is not presented in navigator.userAgentData. You might be using Google Chrome for Testing which is a red flag.\nTry to specify executablePath and use Google Chrome (stable channel).\n{\n  \"useragentVersionItems\": [\n    {\n      \"brand\": \"Chromium\",\n      \"version\": \"158.0.8127.107\"\n    }\n  ]\n}"
+        },
+        {
+          "test": "\ud83d\udfe1 headless",
+          "time": "84.1 ms",
+          "notes": "\ud83d\udfe1 No pointing device: (any-pointer: none) matches on a desktop user agent. That's the headless default, but a desktop without a mouse looks the same.\n{\n  \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n  \"brands\": [\n    \"Chromium\",\n    \"Not.A/Brand\"\n  ],\n  \"windowChrome\": \"object\",\n  \"notificationPermission\": \"default\",\n  \"notificationsQueryState\": \"prompt\",\n  \"anyPointer\": [\n    \"none\"\n  ],\n  \"screen\": \"1366x768\",\n  \"plugins\": 5,\n  \"pdfViewerEnabled\": true,\n  \"webglRenderer\": \"ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)\"\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 workerConsistency",
+          "time": "96.4 ms",
+          "notes": "navigator in a Web Worker matches the page.\n{\n  \"main\": {\n    \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n    \"platform\": \"Linux x86_64\",\n    \"languages\": [\n      \"en-US\",\n      \"en\"\n    ],\n    \"hardwareConcurrency\": 16,\n    \"brands\": [\n      {\n        \"brand\": \"Chromium\",\n        \"version\": \"158\"\n      },\n      {\n        \"brand\": \"Not.A/Brand\",\n        \"version\": \"24\"\n      }\n    ]\n  },\n  \"worker\": {\n    \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.107 Safari/537.36\",\n    \"platform\": \"Linux x86_64\",\n    \"languages\": [\n      \"en-US\",\n      \"en\"\n    ],\n    \"hardwareConcurrency\": 16,\n    \"brands\": [\n      {\n        \"brand\": \"Chromium\",\n        \"version\": \"158\"\n      },\n      {\n        \"brand\": \"Not.A/Brand\",\n        \"version\": \"24\"\n      }\n    ]\n  }\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 nativeTampering",
+          "time": "104 ms",
+          "notes": "Native functions look untouched.\n{\n  \"tampered\": {},\n  \"automationFrames\": {},\n  \"iframeSharesRealm\": false\n}"
+        },
+        {
+          "test": "\ud83d\udfe2 bypassCsp",
+          "time": "112.5 ms",
+          "notes": "Content Security Policy (CSP) is enabled, it's expected behavior."
+        },
+        {
+          "test": "\ud83d\udfe2 storagePartitioning",
+          "time": "2208.5 ms",
+          "notes": "Third-party storage is partitioned, as in a normal Chrome.\n{\n  \"otherOrigin\": \"https://rebrowser-bot-detector.pages.dev\"\n}"
+        }
+      ],
+      "called": [
+        "dummyFn",
+        "mainWorldExecution",
+        "sourceUrlLeak"
+      ],
+      "error": null,
+      "screenshot": {
+        "captured": true,
+        "published": false,
+        "sha256": "e75f85141ddf52c0cc8d5687cefe9459cf68b288f273c2eeea5a6412c5e53e2b"
+      }
+    }
+  ]
+}

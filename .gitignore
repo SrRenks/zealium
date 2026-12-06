@@ -27,3 +27,5 @@ benchmarks/detectors/profiles/
 benchmarks/detectors/*.png
 
 benchmarks/enterprise/profiles/
+
+benchmarks/rebrowser/profiles/
