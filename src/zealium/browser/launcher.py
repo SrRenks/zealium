@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import shutil
+import subprocess
 from dataclasses import replace
 import sys
 from dataclasses import dataclass
@@ -51,7 +53,7 @@ class Launcher:
         proxy = _proxy_spec(profile)
         if proxy is not None:
             relay = await ProxyRelay(proxy).start()
-        options = _launch_options(profile, headless, relay)
+        options = _launch_options(profile, headless, relay, executable)
         flags = build_flags(executable, options)
         log_path = profile.path / "browser.log"
         stderr_file = open(log_path, "ab")
@@ -104,7 +106,27 @@ def _candidates(override: str | None) -> list[str | None]:
     return candidates
 
 
-def _launch_options(profile: Profile, headless: bool, relay: ProxyRelay | None) -> LaunchOptions:
+def _headless_user_agent(executable: str) -> str | None:
+    """Build a browser-wide UA so pages, workers and service workers agree."""
+
+    try:
+        result = subprocess.run(
+            [executable, "--version"], capture_output=True, text=True, timeout=5
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = re.search(r"(\d+\.\d+\.\d+\.\d+)", (result.stdout or "") + (result.stderr or ""))
+    if not match:
+        return None
+    return (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        f"(KHTML, like Gecko) Chrome/{match.group(1)} Safari/537.36"
+    )
+
+
+def _launch_options(
+    profile: Profile, headless: bool, relay: ProxyRelay | None, executable: str
+) -> LaunchOptions:
     identity = profile.identity
     options = LaunchOptions(
         user_data_dir=profile.user_data_dir,
@@ -114,7 +136,12 @@ def _launch_options(profile: Profile, headless: bool, relay: ProxyRelay | None) 
         headless=headless,
     )
     if headless:
-        options = replace(options, window_size="1366,768", screen_size="1366x768")
+        options = replace(
+            options,
+            window_size="1366,768",
+            screen_size="1366x768",
+            user_agent=_headless_user_agent(executable),
+        )
     return options
 
 

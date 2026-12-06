@@ -27,6 +27,7 @@ ALLOWED: frozenset[str] = frozenset(
         "accept-lang",
         "window-size",
         "screen-info",
+        "user-agent",
         "enable-gpu",
         "use-angle",
         "proxy-server",
@@ -56,6 +57,7 @@ class LaunchOptions:
     accept_lang: str | None = None
     window_size: str | None = None
     screen_size: str | None = None
+    user_agent: str | None = None
     headless: bool = False
     debug_port: int | None = None
 
@@ -65,6 +67,21 @@ def _gpu_available() -> bool:
 
     icd = Path("/usr/share/vulkan/icd.d")
     return os.path.exists("/dev/dri") and icd.is_dir() and any(icd.glob("*.json"))
+
+
+def _identity_flags(options: LaunchOptions) -> list[str]:
+    flags: list[str] = []
+    if options.lang:
+        flags.append(f"--lang={options.lang}")
+    if options.accept_lang:
+        flags.append(f"--accept-lang={options.accept_lang}")
+    if options.window_size:
+        flags.append(f"--window-size={options.window_size}")
+    if options.screen_size:
+        flags.append(f"--screen-info={{0,0 {options.screen_size}}}")
+    if options.user_agent:
+        flags.append(f"--user-agent={options.user_agent}")
+    return flags
 
 
 def build_flags(executable: str, options: LaunchOptions) -> list[str]:
@@ -79,14 +96,7 @@ def build_flags(executable: str, options: LaunchOptions) -> list[str]:
         "--disable-blink-features=AutomationControlled",
         "--webrtc-ip-handling-policy=disable_non_proxied_udp",
     ]
-    if options.lang:
-        flags.append(f"--lang={options.lang}")
-    if options.accept_lang:
-        flags.append(f"--accept-lang={options.accept_lang}")
-    if options.window_size:
-        flags.append(f"--window-size={options.window_size}")
-    if options.screen_size:
-        flags.append(f"--screen-info={{0,0 {options.screen_size}}}")
+    flags.extend(_identity_flags(options))
     if options.proxy:
         flags.append(f"--proxy-server={options.proxy}")
     if options.headless:
