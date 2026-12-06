@@ -61,9 +61,10 @@ class LaunchOptions:
 
 
 def _gpu_available() -> bool:
-    """True on Linux when a DRM device is present."""
+    """True when a DRM device and a Vulkan driver are present."""
 
-    return os.path.exists("/dev/dri")
+    icd = Path("/usr/share/vulkan/icd.d")
+    return os.path.exists("/dev/dri") and icd.is_dir() and any(icd.glob("*.json"))
 
 
 def build_flags(executable: str, options: LaunchOptions) -> list[str]:
