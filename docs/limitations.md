@@ -29,3 +29,10 @@ These are measured limits, not disclaimers.
 - The doctor compares the engine with stock Chrome on the same host. It is a signal check, not a guarantee about any specific anti-bot vendor.
 - The benchmark is indicative: it runs on one machine, without residential exits, and does not include competitor tools yet.
 - No claim of being undetectable is made anywhere.
+
+## Measured signals (2026-12-06)
+
+- CreepJS on 1.3.3 reports 0 percent headless, 0 percent stealth and 44 percent like-headless. The remainder is API absences that a real desktop Linux Chrome also shows, plus the missing taskbar.
+- Rebrowser reports fifteen checks green, `mainWorldExecution` red and `useragent` red on Chrome for Testing. The first is the main-world execution model; the second is the binary's brand and is not spoofed.
+- Headless has no pointing device, so `(any-pointer: none)` matches. A headful session with a real display is the remedy.
+- Client Hints brands report Chromium without Google Chrome on this binary. A stable Google Chrome install differs.
