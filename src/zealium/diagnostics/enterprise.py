@@ -53,7 +53,14 @@ CHECKS_SCRIPT = r"""
     driverGlobals: driverGlobals,
     webrtc: webrtc,
     screen: [screen.width, screen.height],
+    avail: [screen.availWidth, screen.availHeight],
     window: [innerWidth, innerHeight],
+    outer: [outerWidth, outerHeight],
+    anyPointer: [
+      matchMedia('(any-pointer: fine)').matches,
+      matchMedia('(any-pointer: coarse)').matches,
+      matchMedia('(any-pointer: none)').matches,
+    ],
     dpr: devicePixelRatio,
     hardwareConcurrency: navigator.hardwareConcurrency,
     pdfViewer: navigator.pdfViewerEnabled,
@@ -96,6 +103,11 @@ def evaluate_checks(data: dict) -> dict:
         int(data.get("hardwareConcurrency") or 0) > 0,
         data.get("hardwareConcurrency"),
     )
+    pointer = data.get("anyPointer") or [False, False, True]
+    add("pointer", bool(pointer[0]) or bool(pointer[1]), pointer)
+    screen = data.get("screen") or [0, 0]
+    avail = data.get("avail") or screen
+    add("taskbar", int(avail[1]) < int(screen[1]), {"screen": screen, "avail": avail})
     passed = sum(1 for check in checks if check["ok"])
     return {
         "checks": checks,
