@@ -68,9 +68,11 @@ class TaskRunner:
         *,
         checkpoint_dir: Path | None = None,
         policy: Policy | None = None,
+        limiter: object | None = None,
     ) -> None:
         self._dir = Path(checkpoint_dir) if checkpoint_dir else None
         self._policy = policy or Policy()
+        self._limiter = limiter
 
     async def run(self, page: Any, task: TaskSpec, options: RunOptions | None = None) -> TaskResult:
         options = options or RunOptions()
@@ -114,17 +116,7 @@ class TaskRunner:
 
     async def _execute(self, page: Any, step: Step, values: dict[str, str]) -> str:
         if step.action == "goto":
-            if not step.url:
-                raise PolicyViolation("goto step has no url")
-            ensure_allowed(step.url, self._policy)
-            await page.goto(step.url, wait=step.state)
-            challenge = await detect_challenge(page)
-            if challenge is not None and self._policy.on_challenge == "raise":
-                raise DetectionChallenge(
-                    f"{challenge.vendor} challenge detected",
-                    context={"vendor": challenge.vendor, "url": challenge.url},
-                )
-            return step.url
+            return await self._goto(page, step)
         if step.action == "click":
             await self._locator(page, step).click()
             return "clicked"
@@ -144,6 +136,21 @@ class TaskRunner:
                 values[step.key] = value
             return value
         raise PolicyViolation(f"unknown step action {step.action!r}")
+
+    async def _goto(self, page: Any, step: Step) -> str:
+        if not step.url:
+            raise PolicyViolation("goto step has no url")
+        ensure_allowed(step.url, self._policy)
+        if self._limiter is not None:
+            await self._limiter.acquire(step.url)
+        await page.goto(step.url, wait=step.state)
+        challenge = await detect_challenge(page)
+        if challenge is not None and self._policy.on_challenge == "raise":
+            raise DetectionChallenge(
+                f"{challenge.vendor} challenge detected",
+                context={"vendor": challenge.vendor, "url": challenge.url},
+            )
+        return step.url
 
     async def _wait(self, page: Any, step: Step) -> None:
         if step.role or step.text or step.css:
