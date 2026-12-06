@@ -120,7 +120,7 @@ class Locator:
         if hasattr(self._page.human, "clear"):
             await self._page.human.clear()
         else:
-            await self._page.evaluate(
+            await self._page.evaluate_isolated(
                 f"(() => {{ const el = document.querySelector({json.dumps(node.ref)});"
                 " if (el) { el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } })()"
             )
@@ -172,7 +172,7 @@ class Locator:
 
     async def _resolve_primary(self) -> list[Node]:
         if self._css is not None:
-            raw = await self._page.evaluate(f"({_CSS_SCRIPT})({json.dumps(self._css)})")
+            raw = await self._page.evaluate_isolated(f"({_CSS_SCRIPT})({json.dumps(self._css)})")
             return [
                 Node(
                     ref=str(item["ref"]),
@@ -198,7 +198,7 @@ class Locator:
         )
 
     async def _box(self, node: Node) -> dict[str, float]:
-        box = await self._page.evaluate(f"({_BOX_SCRIPT})({json.dumps(node.ref)})")
+        box = await self._page.evaluate_isolated(f"({_BOX_SCRIPT})({json.dumps(node.ref)})")
         if not box:
             raise LocatorError("node disappeared before the action", context={"ref": node.ref})
         return box

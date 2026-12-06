@@ -24,6 +24,7 @@ Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=F
 
 - `async goto(url, *, wait="load", timeout=30)`
 - `async evaluate(expression)`
+- `async evaluate_isolated(expression)`
 - `async title()`, `async url()`, `async content()`
 - `async snapshot() -> Snapshot`
 - `get_by_role(role, *, name=None, exact=False) -> Locator`

@@ -12,7 +12,7 @@ The important ones for this engine: no runtime-enable leak, no webdriver flag, n
 
 ## Red
 
-- `mainWorldExecution`: the page detects that `document.getElementsByClassName` was called from the main world. That is what the engine does; task `eval` and locator scripts run in the page's main world. Fixing it needs isolated-world execution for automation scripts, which is an architectural change with an API cost. Recorded as a known tradeoff.
+- `mainWorldExecution`: this report was recorded with a manual main-world trigger, so it shows red. After the isolated-world change, engine automation (locators, snapshot, task actions) runs in an isolated world and leaves the row not triggered, which the page itself describes as safe. A direct `page.evaluate("document.getElementsByClassName('div')")` still turns it red, and that is the documented control.
 - `useragent`: `navigator.userAgentData` does not present a Google Chrome brand. The binary is Chrome for Testing, and the harness does not spoof the brand. A stable Google Chrome install would present a different result.
 
 ## Yellow
