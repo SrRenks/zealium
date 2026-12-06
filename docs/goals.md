@@ -201,3 +201,16 @@ S0 is complete: transport, API, profiles, identity core, CI and the draft pull r
 - S8 includes the 1.1 backlog except the fleet items, which need real proxies and accounts.
 - S9 is open source and unsigned, on this hardware. It remains a separate gate because Chromium builds need more RAM and disk than this machine comfortably has.
 - Hard limits remain: no committed secrets, no third-party customer targets, no spend, no silent stage changes.
+
+## Post-1.0 stages
+
+The 1.0 run closed at S8. These stages continue the roadmap and carry their own gates.
+
+| Stage | Scope | Autonomy | Gate |
+|---|---|---|---|
+| S10 | 1.1.0 release: version, changelog, tag, PyPI, GitHub release | A, publish authorized | install verification |
+| S11 | 1.2 backlog: worker injection once patches exist, TLS/JA3 measurement harness, location scoring | A | tests and a decision record per item |
+| S12 | Production validation with real proxies, accounts and targets | C | human-owned assets and risk acceptance |
+| S13 | Patched Chromium 2.0 | C | 32 GB of RAM or a cloud budget, plus release approval |
+
+S10 is the current stage. S11 items stay as separate goals. S12 cannot start without real exits and accounts, and S13 cannot start without hardware or spend.
