@@ -23,6 +23,12 @@ def test_build_has_pipe_profile_and_no_automation_flag(tmp_path: Path) -> None:
     assert "--disable-blink-features=AutomationControlled" in flags
     assert "--webrtc-ip-handling-policy=disable_non_proxied_udp" in flags
     assert not any(flag.startswith("--force-webrtc") for flag in flags)
+
+    with_agent = build_flags(
+        "/bin/chrome",
+        LaunchOptions(user_data_dir=Path("/tmp/p"), headless=True, user_agent="UA/1"),
+    )
+    assert "--user-agent=UA/1" in with_agent
     assert "--enable-automation" not in flags
     assert "--disable-extensions" not in flags
 
