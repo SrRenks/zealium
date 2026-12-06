@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-05)
+
+- Enterprise scenario tooling: a public target matrix with attribute-based vendor markers, redacted JSON, hashed screenshots and a published indicative report.
+- Local enterprise scenario checker with twelve checks over webdriver, automation globals, headless UA, WebGL, plugins, language consistency, timezone, locale, DPR and ICE candidates.
+- Headless launches request a 1366x768 window and screen instead of the 800x600 default, removing the letterboxed screen and viewport mismatch.
+- Locator scoring from 1.2.2 remains.
+
 ## 1.2.2 (2026-12-05)
 
 - `Page.find(role=?, text=?, css=?)` resolves the best locator, ranks role above text and css, and returns a `Match` with the winning strategy and score.
