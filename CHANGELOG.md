@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 (2026-12-06)
+
+- Headless user-agent handling moved to the browser-wide `--user-agent` flag, derived from the browser binary's own version. Service workers now report the same agent as pages and dedicated workers instead of `HeadlessChrome`.
+- The page-level override remains as a fallback when the version probe fails.
+
 ## 1.3.1 (2026-12-06)
 
 - Headless pages override the user agent to the browser's own string with `HeadlessChrome` replaced by `Chrome`, carrying `userAgentMetadata` so Client Hints brands stay populated.
