@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
+from pathlib import Path
 from typing import Any
 
 from ..cdp.connection import Connection
@@ -138,6 +140,18 @@ class Page:
 
     async def content(self) -> str:
         return str(await self.evaluate("document.documentElement.outerHTML"))
+
+    async def screenshot(self, path: str | Path | None = None, *, full_page: bool = False) -> bytes:
+        """Capture the viewport, optionally writing it to a file."""
+
+        params: dict[str, Any] = {"format": "png"}
+        if full_page:
+            params["captureBeyondViewport"] = True
+        result = await self._session.send("Page.captureScreenshot", params)
+        data = base64.b64decode(result["data"])
+        if path is not None:
+            Path(path).write_bytes(data)
+        return data
 
     async def cookies(self) -> list[dict[str, Any]]:
         result = await self._session.send("Network.getCookies", {})
