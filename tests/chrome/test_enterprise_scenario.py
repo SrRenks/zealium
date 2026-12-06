@@ -38,6 +38,10 @@ def test_scenario_reports_clean_control_plane(tmp_path) -> None:
                     assert result["window"][0] == 1366
                     assert result["score"] >= 0.9
                     assert "HeadlessChrome" not in await page.evaluate("navigator.userAgent")
+                    entropy = await page.evaluate(
+                        "navigator.userAgentData.getHighEntropyValues(['fullVersionList'])"
+                    )
+                    assert entropy["fullVersionList"]
                 finally:
                     await browser.close()
         finally:

@@ -97,7 +97,9 @@ class Browser:
             if self._headless:
                 agent = str(self.version.get("userAgent", ""))
                 if "HeadlessChrome" in agent:
-                    self.user_agent = agent.replace("HeadlessChrome", "Chrome")
+                    agent = agent.replace("HeadlessChrome", "Chrome")
+                if agent:
+                    self.user_agent = agent
                     product = str(self.version.get("product", "Chrome"))
                     full = product.split("/")[-1]
                     major = full.split(".")[0]
