@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import shutil
+from dataclasses import replace
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -105,13 +106,16 @@ def _candidates(override: str | None) -> list[str | None]:
 
 def _launch_options(profile: Profile, headless: bool, relay: ProxyRelay | None) -> LaunchOptions:
     identity = profile.identity
-    return LaunchOptions(
+    options = LaunchOptions(
         user_data_dir=profile.user_data_dir,
         proxy=relay.url if relay is not None else None,
         lang=identity.locale,
         accept_lang=_accept_language(identity.languages, identity.locale),
         headless=headless,
     )
+    if headless:
+        options = replace(options, window_size="1366,768", screen_size="1366x768")
+    return options
 
 
 def _proxy_spec(profile: Profile) -> ProxySpec | None:
