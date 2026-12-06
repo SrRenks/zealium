@@ -138,7 +138,7 @@ def _launch_options(
     if headless:
         options = replace(
             options,
-            window_size="1366,768",
+            window_size="1360,740",
             screen_size="1366x768",
             user_agent=_headless_user_agent(executable),
         )
