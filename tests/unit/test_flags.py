@@ -21,6 +21,8 @@ def test_build_has_pipe_profile_and_no_automation_flag(tmp_path: Path) -> None:
     assert "--remote-debugging-pipe" in flags
     assert f"--user-data-dir={tmp_path}" in flags
     assert "--disable-blink-features=AutomationControlled" in flags
+    assert "--webrtc-ip-handling-policy=disable_non_proxied_udp" in flags
+    assert not any(flag.startswith("--force-webrtc") for flag in flags)
     assert "--enable-automation" not in flags
     assert "--disable-extensions" not in flags
 

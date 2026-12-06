@@ -17,7 +17,7 @@ This is indicative, not a vendor score. One machine, one exit, one run, and the 
 
 - The control plane is quiet: the rebrowser page found no runtime-enable leak and no webdriver flag. That matches the engine design.
 - The headless tier is visible. CreepJS marks headless signals, and the default headless screen and viewport sizes are themselves unusual. Headful is the claimable tier; headless is a CI and server convenience with known limits.
-- ICE candidates appeared in CreepJS with host and server-reflexive entries. The launch passes `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`, so either the policy is not effective without a proxy or the candidate data is collected before enforcement. That needs a dedicated follow-up; the run does not prove the policy works.
+- ICE candidates appeared in CreepJS with host and server-reflexive entries. The launch at survey time used `--force-webrtc-ip-handling-policy`, which the follow-up showed to be ineffective: the effective switch is `--webrtc-ip-handling-policy`. See [decisions/D-S11-3.md](decisions/D-S11-3.md); the engine now gathers zero candidates in the local test.
 - Browserleaks reports no local-IP leak and shows the public address, which is what an unproxied browser does.
 
 ## Limits
