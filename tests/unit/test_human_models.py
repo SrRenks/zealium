@@ -53,3 +53,31 @@ def test_controller_types_and_clicks() -> None:
         assert session.events[-1]["y"] == 50
 
     asyncio.run(scenario())
+
+def test_scroll_is_segmented_and_sums_to_the_requested_delta() -> None:
+    import asyncio
+
+    from zealium.human.controller import HumanInput
+
+    class Recorder:
+        def __init__(self) -> None:
+            self.sent = []
+
+        async def send(self, method, params=None, timeout=None):
+            self.sent.append((method, params or {}))
+            return {}
+
+    recorder = Recorder()
+
+    async def scenario() -> None:
+        human = HumanInput(recorder, rng=__import__("random").Random(4))
+        await human.scroll(300)
+
+    asyncio.run(scenario())
+    wheels = [
+        params
+        for method, params in recorder.sent
+        if method == "Input.dispatchMouseEvent" and params.get("type") == "mouseWheel"
+    ]
+    assert len(wheels) >= 3
+    assert abs(sum(float(event["deltaY"]) for event in wheels) - 300) < 1.0

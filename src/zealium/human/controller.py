@@ -88,12 +88,28 @@ class HumanInput:
             if stroke.shift:
                 await self._shift(False)
             await asyncio.sleep(stroke.pause)
+        await asyncio.sleep(self._rng.uniform(0.03, 0.10))
+
+    async def read(self, *, minimum: float = 0.4, maximum: float = 1.6) -> None:
+        """Idle for a reading-length pause, with no input events."""
+
+        await asyncio.sleep(self._rng.uniform(minimum, max(minimum, maximum)))
 
     async def scroll(self, delta_y: float, *, x: float | None = None, y: float | None = None) -> None:
-        """Dispatch one wheel event at the current or given position."""
+        """Scroll in several easing wheel events instead of one jump."""
 
         point = Point(x, y) if x is not None and y is not None else self._position
-        await self._mouse("mouseWheel", point.x, point.y, {"deltaX": 0, "deltaY": delta_y})
+        segments = self._rng.randint(3, 8)
+        weights = [self._rng.uniform(0.6, 1.4) for _ in range(segments)]
+        total = sum(weights)
+        for weight in weights:
+            await self._mouse(
+                "mouseWheel",
+                point.x,
+                point.y,
+                {"deltaX": 0, "deltaY": delta_y * weight / total},
+            )
+            await asyncio.sleep(self._rng.uniform(0.008, 0.03))
 
     async def clear(self) -> None:
         """Select all and delete, so a fill replaces the current value."""

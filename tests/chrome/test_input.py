@@ -66,7 +66,7 @@ def test_typing_and_clicking_events(tmp_path) -> None:
                 await page.human.scroll(120, x=10, y=10)
                 await asyncio.sleep(0.2)
                 wheels = await page.evaluate("window.__events")
-                assert any(event["type"] == "wheel" and event["deltaY"] == 120 for event in wheels)
+                assert abs(sum(event["deltaY"] for event in wheels if event["type"] == "wheel") - 120) < 0.5
             finally:
                 await browser.close()
 
