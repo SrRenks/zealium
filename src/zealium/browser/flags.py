@@ -27,6 +27,8 @@ ALLOWED: frozenset[str] = frozenset(
         "accept-lang",
         "window-size",
         "screen-info",
+        "enable-gpu",
+        "use-angle",
         "proxy-server",
         "headless",
         "disable-dev-shm-usage",
@@ -58,6 +60,12 @@ class LaunchOptions:
     debug_port: int | None = None
 
 
+def _gpu_available() -> bool:
+    """True on Linux when a DRM device is present."""
+
+    return os.path.exists("/dev/dri")
+
+
 def build_flags(executable: str, options: LaunchOptions) -> list[str]:
     """Build the browser command line and validate it."""
 
@@ -82,6 +90,8 @@ def build_flags(executable: str, options: LaunchOptions) -> list[str]:
         flags.append(f"--proxy-server={options.proxy}")
     if options.headless:
         flags.append("--headless=new")
+        if _gpu_available():
+            flags.extend(["--enable-gpu", "--use-angle=vulkan"])
     if options.debug_port:
         flags.append(f"--remote-debugging-port={options.debug_port}")
     if _shm_is_small():

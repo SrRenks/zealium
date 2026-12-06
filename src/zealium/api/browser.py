@@ -50,6 +50,7 @@ class Browser:
         self._log_path = None
         self._relay = None
         self.injector = Injector()
+        self.user_agent: str | None = None
         self.workers: list[Session] = []
         self.input_backend = "cdp"
         self._download_path: Path | None = None
@@ -92,6 +93,10 @@ class Browser:
                         "stderr": detail,
                     },
                 ) from exc
+            if self._headless:
+                agent = str(self.version.get("userAgent", ""))
+                if "HeadlessChrome" in agent:
+                    self.user_agent = agent.replace("HeadlessChrome", "Chrome")
             self.identity = resolve(
                 self.profile.name,
                 self.profile.identity,
@@ -185,6 +190,7 @@ class Browser:
         page.identity = self.identity
         page.host = self.host
         page.injector = self.injector
+        page.user_agent = self.user_agent
         page.input_backend = self.input_backend
         await page.start()
         self._pages.append(page)
