@@ -36,6 +36,8 @@ def test_scenario_reports_clean_control_plane(tmp_path) -> None:
                     assert result["total"] == 12
                     assert result["screen"] == [1366, 768]
                     assert result["window"][0] == 1366
+                    assert result["score"] >= 0.9
+                    assert "HeadlessChrome" not in await page.evaluate("navigator.userAgent")
                 finally:
                     await browser.close()
         finally:

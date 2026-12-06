@@ -67,6 +67,21 @@ def test_headless_skips_gpu_and_focus_checks() -> None:
     assert all(check.passed for check in checks)
 
 
+def test_headless_accepts_a_hidden_user_agent() -> None:
+    checks = evaluate_signals(
+        _signals(headless_hint=False), host=HOST, identity=IDENTITY, headless=True
+    )
+    assert all(check.passed for check in checks)
+
+
+def test_headful_rejects_a_headless_hint() -> None:
+    checks = evaluate_signals(
+        _signals(headless_hint=True), host=HOST, identity=IDENTITY, headless=False
+    )
+    failed = [check.name for check in checks if not check.passed]
+    assert "tier" in failed
+
+
 def test_webdriver_is_reported() -> None:
     checks = evaluate_signals(_signals(webdriver=True), host=HOST, identity=IDENTITY, headless=False)
     failed = [check.name for check in checks if not check.passed]

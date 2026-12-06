@@ -40,6 +40,8 @@ class Page:
         self.injector: Injector | None = None
         self._human: HumanInput | None = None
         self.input_backend = "cdp"
+        self.user_agent: str | None = None
+        self.user_agent_metadata: dict | None = None
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -116,6 +118,11 @@ class Page:
 
     async def start(self) -> None:
         await self._session.send("Page.enable")
+        if self.user_agent:
+            params: dict[str, Any] = {"userAgent": self.user_agent}
+            if self.user_agent_metadata:
+                params["userAgentMetadata"] = self.user_agent_metadata
+            await self._session.send("Emulation.setUserAgentOverride", params)
         await self._session.send(
             "Target.setAutoAttach",
             {"autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True},
