@@ -61,6 +61,10 @@ class ProfileLocked(ZealiumError):
     """Another process holds the profile."""
 
 
+class TlsError(ZealiumError):
+    """A captured TLS handshake could not be parsed."""
+
+
 class InstallError(ZealiumError):
     """A browser archive is missing, corrupt or unsafe to extract."""
 
