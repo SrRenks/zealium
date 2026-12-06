@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 (2026-12-06)
+
+- Client Hints `fullVersionList` is populated again on every headless launch, so detectors can read the browser version.
+- The headless window is 1360x740 on a 1366x768 screen, so it no longer matches the screen exactly. CreepJS like-headless rating drops from 50 to 44 percent.
+- A rebrowser interaction harness and report record which public detector checks pass, fail or cannot run.
+
 ## 1.3.2 (2026-12-06)
 
 - Headless user-agent handling moved to the browser-wide `--user-agent` flag, derived from the browser binary's own version. Service workers now report the same agent as pages and dedicated workers instead of `HeadlessChrome`.
