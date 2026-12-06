@@ -209,7 +209,7 @@ The 1.0 run closed at S8. These stages continue the roadmap and carry their own 
 | Stage | Scope | Autonomy | Gate |
 |---|---|---|---|
 | S10 | 1.1.0 release: version, changelog, tag, PyPI, GitHub release | A, publish authorized | install verification |
-| S11 | 1.2 backlog: worker injection once patches exist, TLS/JA3 measurement harness, location scoring | A | tests and a decision record per item |
+| S11 | 1.2 backlog: worker injection runtime, TLS/JA3 harness, detector survey | A, complete | tests and a decision record per item |
 | S12 | Production validation with real proxies, accounts and targets | C | human-owned assets and risk acceptance |
 | S13 | Patched Chromium 2.0 | C | 32 GB of RAM or a cloud budget, plus release approval |
 
