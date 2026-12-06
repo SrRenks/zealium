@@ -51,6 +51,7 @@ class Browser:
         self._relay = None
         self.injector = Injector()
         self.user_agent: str | None = None
+        self.user_agent_metadata: dict | None = None
         self.workers: list[Session] = []
         self.input_backend = "cdp"
         self._download_path: Path | None = None
@@ -97,6 +98,27 @@ class Browser:
                 agent = str(self.version.get("userAgent", ""))
                 if "HeadlessChrome" in agent:
                     self.user_agent = agent.replace("HeadlessChrome", "Chrome")
+                    product = str(self.version.get("product", "Chrome"))
+                    full = product.split("/")[-1]
+                    major = full.split(".")[0]
+                    self.user_agent_metadata = {
+                        "brands": [
+                            {"brand": "Chromium", "version": major},
+                            {"brand": "Not.A/Brand", "version": "24"},
+                        ],
+                        "fullVersionList": [
+                            {"brand": "Chromium", "version": full},
+                            {"brand": "Not.A/Brand", "version": "24.0.0.0"},
+                        ],
+                        "fullVersion": full,
+                        "platform": "Linux",
+                        "platformVersion": "",
+                        "architecture": "x86",
+                        "model": "",
+                        "mobile": False,
+                        "bitness": "64",
+                        "wow64": False,
+                    }
             self.identity = resolve(
                 self.profile.name,
                 self.profile.identity,
@@ -191,6 +213,7 @@ class Browser:
         page.host = self.host
         page.injector = self.injector
         page.user_agent = self.user_agent
+        page.user_agent_metadata = self.user_agent_metadata
         page.input_backend = self.input_backend
         await page.start()
         self._pages.append(page)

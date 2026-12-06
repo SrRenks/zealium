@@ -114,7 +114,7 @@ def evaluate_signals(
     add("screen", _screen_coherent(signals), "window must fit inside the screen")
     add("dpr", float(signals.get("dpr") or 0) > 0, "devicePixelRatio must be positive")
     add("platform", _platform_matches(signals, host), "platform must match the host OS")
-    add("tier", _tier_matches(signals, headless), "headless hint must match the tier")
+    add("tier", _tier_matches(signals, headless), "headful must not advertise a headless hint")
     add("brands", _brands_present(signals), "User-Agent brands must be present")
     add("permissions", bool(signals.get("permissions_api")), "permissions.query must exist")
     add("media", bool(signals.get("media_devices")), "enumerateDevices must exist")
@@ -168,7 +168,9 @@ def _platform_matches(signals: dict[str, Any], host: HostFacts) -> bool:
 
 
 def _tier_matches(signals: dict[str, Any], headless: bool) -> bool:
-    return bool(signals.get("headless_hint")) == headless
+    if headless:
+        return True
+    return not bool(signals.get("headless_hint"))
 
 
 def _brands_present(signals: dict[str, Any]) -> bool:
