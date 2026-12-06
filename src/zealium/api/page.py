@@ -81,6 +81,10 @@ class Page:
 
     async def start(self) -> None:
         await self._session.send("Page.enable")
+        await self._session.send(
+            "Target.setAutoAttach",
+            {"autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True},
+        )
         if self.injector is not None:
             await self.injector.apply(self._session)
         if self.identity is not None and self.host is not None:

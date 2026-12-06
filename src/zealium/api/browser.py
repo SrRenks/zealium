@@ -13,6 +13,7 @@ from ..browser.profile_store import ProfileLock
 from ..browser.supervisor import stop_process
 from ..cdp import targets
 from ..cdp.connection import Connection
+from ..cdp.session import Session
 from ..errors import LaunchError, TargetClosed, Timeout
 from ..identity.derive import resolve
 from ..identity.facts import GeoFacts, HostFacts
@@ -48,7 +49,8 @@ class Browser:
         self._pages: list[Page] = []
         self._log_path = None
         self._relay = None
-        self._injector = Injector()
+        self.injector = Injector()
+        self.workers: list[Session] = []
         self.input_backend = "cdp"
         self._download_path: Path | None = None
         self._download_seen: set[str] = set()
@@ -76,6 +78,7 @@ class Browser:
                 self._connection.receive,
                 self._connection.closed_by_transport,
             )
+            self._connection.add_listener("Target.attachedToTarget", self._on_attached)
             try:
                 self.version = await self._connection.send("Browser.getVersion", timeout=15.0)
                 self.host = await probe_host(self._connection)
@@ -106,6 +109,34 @@ class Browser:
             gpu_renderer=self.host.gpu_renderer if self.host else None,
         )
         return self
+
+    async def _on_attached(self, message: dict[str, Any]) -> None:
+        """Inject into a child target and release it from the debugger pause."""
+
+        params = message.get("params") or {}
+        session_id = params.get("sessionId")
+        info = params.get("targetInfo") or {}
+        if not session_id or self._connection is None:
+            return
+        session = Session(self._connection, str(session_id), str(info.get("targetId", "")))
+        kind = str(info.get("type", ""))
+        try:
+            if kind in ("worker", "service_worker", "shared_worker"):
+                for patch in self.injector.patches:
+                    await session.send(
+                        "Runtime.evaluate",
+                        {"expression": patch.source, "returnByValue": True},
+                    )
+                self.workers.append(session)
+            elif kind in ("page", "iframe"):
+                for patch in self.injector.patches:
+                    await session.send(
+                        "Page.addScriptToEvaluateOnNewDocument",
+                        {"source": patch.source},
+                    )
+            await session.send("Runtime.runIfWaitingForDebugger")
+        except Exception:
+            return
 
     async def set_download_path(self, path: str | Path) -> None:
         """Allow downloads and send them to a directory."""
@@ -153,7 +184,7 @@ class Browser:
         page.policy = self.policy
         page.identity = self.identity
         page.host = self.host
-        page.injector = self._injector
+        page.injector = self.injector
         page.input_backend = self.input_backend
         await page.start()
         self._pages.append(page)
