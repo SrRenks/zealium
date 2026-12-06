@@ -25,3 +25,5 @@ benchmarks/profiles/
 
 benchmarks/detectors/profiles/
 benchmarks/detectors/*.png
+
+benchmarks/enterprise/profiles/
