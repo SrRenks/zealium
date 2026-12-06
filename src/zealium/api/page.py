@@ -42,6 +42,8 @@ class Page:
         self.input_backend = "cdp"
         self.user_agent: str | None = None
         self.user_agent_metadata: dict | None = None
+        self._world_id: int | None = None
+        self._frame_id: str | None = None
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -157,6 +159,8 @@ class Page:
             )
         if waiter is not None:
             await waiter
+        self._world_id = None
+        self._frame_id = None
 
     async def evaluate(self, expression: str, *, timeout: float = 30.0) -> Any:
         """Evaluate an expression in the page's main world and return its value."""
@@ -171,6 +175,44 @@ class Page:
             text = details.get("exception", {}).get("description") or details.get("text", "")
             raise CdpError(f"page evaluation failed: {text}", data=details)
         return result.get("result", {}).get("value")
+
+    async def _isolated_world(self) -> int:
+        if self._world_id is not None:
+            return self._world_id
+        if self._frame_id is None:
+            tree = await self._session.send("Page.getFrameTree")
+            self._frame_id = str(tree["frameTree"]["frame"]["id"])
+        created = await self._session.send(
+            "Page.createIsolatedWorld",
+            {"frameId": self._frame_id, "worldName": "zealium"},
+        )
+        self._world_id = int(created["executionContextId"])
+        return self._world_id
+
+    async def evaluate_isolated(self, expression: str, *, timeout: float = 30.0) -> Any:
+        """Evaluate in an isolated world, invisible to the page's main world."""
+
+        for attempt in range(2):
+            context = await self._isolated_world()
+            result = await self._session.send(
+                "Runtime.evaluate",
+                {
+                    "expression": expression,
+                    "contextId": context,
+                    "returnByValue": True,
+                    "awaitPromise": True,
+                },
+                timeout=timeout,
+            )
+            details = result.get("exceptionDetails")
+            if not details:
+                return result.get("result", {}).get("value")
+            message = str(details.get("exception", {}).get("description") or details.get("text", ""))
+            if attempt == 0 and "Cannot find context" in message:
+                self._world_id = None
+                continue
+            raise CdpError(f"isolated evaluation failed: {message}", data=details)
+        raise CdpError("isolated evaluation failed after recreating the world")
 
     async def title(self) -> str:
         return str(await self.evaluate("document.title"))

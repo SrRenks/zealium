@@ -150,5 +150,5 @@ def parse_nodes(raw: Any) -> tuple[Node, ...]:
 
 
 async def observe(page: Any) -> Snapshot:
-    raw = await page.evaluate(SNAPSHOT_SCRIPT)
+    raw = await page.evaluate_isolated(SNAPSHOT_SCRIPT)
     return Snapshot(nodes=parse_nodes(raw))
