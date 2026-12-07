@@ -1,0 +1,2148 @@
+{
+  "date": "2026-12-07T18:53:35+00:00",
+  "machine": "Linux-7.3.7-arch1-1-x86_64-with-glibc2.44",
+  "chrome": "/home/renks/.zealium/browsers/chrome-linux64/chrome",
+  "residential_proxy": false,
+  "tools": [
+    "zealium",
+    "playwright",
+    "patchright",
+    "nodriver",
+    "camoufox"
+  ],
+  "runs": [
+    {
+      "tool": "zealium",
+      "trial": 1,
+      "scenario": {
+        "score": 0.929,
+        "passed": 13,
+        "total": 14,
+        "failed": [
+          "pointer"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": true,
+            "detail": 0
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": false,
+            "detail": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": true,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                728
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 38,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 2,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "yellow",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 449,
+      "errors": []
+    },
+    {
+      "tool": "playwright",
+      "trial": 1,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "webdriver",
+          "headless_ua",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 100,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 10,
+        "red": 8,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "fail",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "fail",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "yellow",
+          "ipcFloodingProtection": "fail",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 489,
+      "errors": []
+    },
+    {
+      "tool": "patchright",
+      "trial": 1,
+      "scenario": {
+        "score": 0.786,
+        "passed": 11,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 14,
+        "red": 5,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 524,
+      "errors": []
+    },
+    {
+      "tool": "nodriver",
+      "trial": 1,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "pointer",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": false,
+            "detail": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 3,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 268,
+      "errors": []
+    },
+    {
+      "tool": "camoufox",
+      "trial": 1,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "chrome_object",
+          "webgl_renderer",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": false,
+            "detail": "undefined"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": false,
+            "detail": ""
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 5
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1920,
+                1080
+              ],
+              "avail": [
+                1920,
+                1080
+              ]
+            }
+          }
+        ],
+        "renderer": "",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 13,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 15,
+        "red": 1,
+        "yellow": 0,
+        "not_run": 4,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "\ufe0f useragent": "na",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "\ufe0f documentInterception": "na",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "\ufe0f storagePartitioning": "na",
+          "cdpBindingGlobals": "pass",
+          "bypassCsp": "pass",
+          "headless": "pass",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass"
+        }
+      },
+      "startup_ms": 2331,
+      "errors": []
+    },
+    {
+      "tool": "zealium",
+      "trial": 2,
+      "scenario": {
+        "score": 0.929,
+        "passed": 13,
+        "total": 14,
+        "failed": [
+          "pointer"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": true,
+            "detail": 0
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": false,
+            "detail": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": true,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                728
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 38,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 2,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "yellow",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 270,
+      "errors": []
+    },
+    {
+      "tool": "playwright",
+      "trial": 2,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "webdriver",
+          "headless_ua",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 100,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 10,
+        "red": 8,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "fail",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "fail",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "yellow",
+          "ipcFloodingProtection": "fail",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 428,
+      "errors": []
+    },
+    {
+      "tool": "patchright",
+      "trial": 2,
+      "scenario": {
+        "score": 0.786,
+        "passed": 11,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 14,
+        "red": 5,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 478,
+      "errors": []
+    },
+    {
+      "tool": "nodriver",
+      "trial": 2,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "pointer",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": false,
+            "detail": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 3,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 267,
+      "errors": []
+    },
+    {
+      "tool": "camoufox",
+      "trial": 2,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "chrome_object",
+          "webgl_renderer",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": false,
+            "detail": "undefined"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": false,
+            "detail": ""
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 5
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                2560,
+                1440
+              ],
+              "avail": [
+                2560,
+                1440
+              ]
+            }
+          }
+        ],
+        "renderer": "",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 13,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 15,
+        "red": 1,
+        "yellow": 0,
+        "not_run": 4,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "\ufe0f useragent": "na",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "\ufe0f documentInterception": "na",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "\ufe0f storagePartitioning": "na",
+          "cdpBindingGlobals": "pass",
+          "bypassCsp": "pass",
+          "headless": "pass",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass"
+        }
+      },
+      "startup_ms": 2240,
+      "errors": []
+    },
+    {
+      "tool": "zealium",
+      "trial": 3,
+      "scenario": {
+        "score": 0.929,
+        "passed": 13,
+        "total": 14,
+        "failed": [
+          "pointer"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": true,
+            "detail": 0
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": false,
+            "detail": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": true,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                728
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 38,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 2,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "yellow",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 341,
+      "errors": []
+    },
+    {
+      "tool": "playwright",
+      "trial": 3,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "webdriver",
+          "headless_ua",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 100,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 10,
+        "red": 8,
+        "yellow": 1,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "fail",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "fail",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "yellow",
+          "ipcFloodingProtection": "fail",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 342,
+      "errors": []
+    },
+    {
+      "tool": "patchright",
+      "trial": 3,
+      "scenario": {
+        "score": 0.786,
+        "passed": 11,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 14,
+        "red": 5,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "fail",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "fail"
+        }
+      },
+      "startup_ms": 614,
+      "errors": []
+    },
+    {
+      "tool": "nodriver",
+      "trial": 3,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "headless_ua",
+          "webrtc_candidates",
+          "pointer",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": true,
+            "detail": "object"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": false,
+            "detail": true
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": true,
+            "detail": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)"
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 2
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": false,
+            "detail": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1366,
+                768
+              ],
+              "avail": [
+                1366,
+                768
+              ]
+            }
+          }
+        ],
+        "renderer": "ANGLE (AMD, Vulkan 1.4.363 (AMD Radeon 780M Graphics (RADV PHOENIX) (0x00001900)), radv)",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 44,
+        "headless": 67,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 16,
+        "red": 3,
+        "yellow": 0,
+        "not_run": 1,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "documentInterception": "pass",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "cdpBindingGlobals": "pass",
+          "useragent": "fail",
+          "headless": "fail",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass",
+          "bypassCsp": "pass",
+          "storagePartitioning": "pass"
+        }
+      },
+      "startup_ms": 268,
+      "errors": []
+    },
+    {
+      "tool": "camoufox",
+      "trial": 3,
+      "scenario": {
+        "score": 0.714,
+        "passed": 10,
+        "total": 14,
+        "failed": [
+          "chrome_object",
+          "webgl_renderer",
+          "webrtc_candidates",
+          "taskbar"
+        ],
+        "checks": [
+          {
+            "name": "webdriver",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "chrome_object",
+            "ok": false,
+            "detail": "undefined"
+          },
+          {
+            "name": "plugins",
+            "ok": true,
+            "detail": 5
+          },
+          {
+            "name": "headless_ua",
+            "ok": true,
+            "detail": false
+          },
+          {
+            "name": "automation_globals",
+            "ok": true,
+            "detail": []
+          },
+          {
+            "name": "webgl_renderer",
+            "ok": false,
+            "detail": ""
+          },
+          {
+            "name": "webrtc_candidates",
+            "ok": false,
+            "detail": 5
+          },
+          {
+            "name": "language_consistency",
+            "ok": true,
+            "detail": {
+              "language": "en-US",
+              "languages": [
+                "en-US",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "timezone",
+            "ok": true,
+            "detail": "America/Sao_Paulo"
+          },
+          {
+            "name": "locale",
+            "ok": true,
+            "detail": "en-US"
+          },
+          {
+            "name": "dpr",
+            "ok": true,
+            "detail": 1
+          },
+          {
+            "name": "hardware_concurrency",
+            "ok": true,
+            "detail": 16
+          },
+          {
+            "name": "pointer",
+            "ok": true,
+            "detail": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "name": "taskbar",
+            "ok": false,
+            "detail": {
+              "screen": [
+                1600,
+                900
+              ],
+              "avail": [
+                1600,
+                900
+              ]
+            }
+          }
+        ],
+        "renderer": "",
+        "gpu_ok": true
+      },
+      "creepjs": {
+        "like_headless": 13,
+        "headless": 0,
+        "stealth": 0
+      },
+      "rebrowser": {
+        "green": 15,
+        "red": 1,
+        "yellow": 0,
+        "not_run": 4,
+        "tests": {
+          "dummyFn": "pass",
+          "sourceUrlLeak": "pass",
+          "mainWorldExecution": "fail",
+          "runtimeEnableLeak": "pass",
+          "\ufe0f exposeFunctionLeak": "na",
+          "navigatorWebdriver": "pass",
+          "viewport": "pass",
+          "\ufe0f useragent": "na",
+          "pwInitScripts": "pass",
+          "platformMismatch": "pass",
+          "mobileEmulation": "pass",
+          "\ufe0f documentInterception": "na",
+          "popupBlocking": "pass",
+          "ipcFloodingProtection": "pass",
+          "\ufe0f storagePartitioning": "na",
+          "cdpBindingGlobals": "pass",
+          "bypassCsp": "pass",
+          "headless": "pass",
+          "workerConsistency": "pass",
+          "nativeTampering": "pass"
+        }
+      },
+      "startup_ms": 2476,
+      "errors": []
+    }
+  ]
+}
