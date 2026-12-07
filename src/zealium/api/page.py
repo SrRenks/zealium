@@ -214,21 +214,32 @@ class Page:
     async def evaluate_isolated_in_frame(self, frame_id: str, expression: str) -> Any:
         """Evaluate in an isolated world scoped to a specific frame."""
 
-        context = await self._isolated_world(frame_id)
-        result = await self._session.send(
-            "Runtime.evaluate",
-            {
-                "expression": expression,
-                "contextId": context,
-                "returnByValue": True,
-                "awaitPromise": True,
-            },
-        )
-        details = result.get("exceptionDetails")
-        if details:
+        for attempt in range(2):
+            context = await self._isolated_world(frame_id)
+            try:
+                result = await self._session.send(
+                    "Runtime.evaluate",
+                    {
+                        "expression": expression,
+                        "contextId": context,
+                        "returnByValue": True,
+                        "awaitPromise": True,
+                    },
+                )
+            except CdpError as exc:
+                if attempt == 0 and "Cannot find context" in str(exc):
+                    self._worlds.pop(frame_id, None)
+                    continue
+                raise
+            details = result.get("exceptionDetails")
+            if not details:
+                return result.get("result", {}).get("value")
             text = details.get("exception", {}).get("description") or details.get("text", "")
+            if attempt == 0 and "Cannot find context" in text:
+                self._worlds.pop(frame_id, None)
+                continue
             raise CdpError(f"frame evaluation failed: {text}", data=details)
-        return result.get("result", {}).get("value")
+        raise CdpError("frame evaluation failed after recreating the world")
 
     async def evaluate_handle_isolated(self, expression: str) -> str | None:
         """Evaluate in the main isolated world and return an object handle id."""
