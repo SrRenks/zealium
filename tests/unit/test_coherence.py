@@ -5,10 +5,14 @@ from __future__ import annotations
 from zealium.diagnostics.coherence import evaluate_coherence
 
 GOOD = {
+    "userAgent": "Mozilla/5.0",
+    "webdriver": False,
+    "renderer": "ANGLE (AMD, RADV PHOENIX)",
+    "marker": None,
     "canvas": {"first": "abc", "second": "abc"},
     "webgl": {"renderer": "ANGLE (AMD, RADV PHOENIX)"},
     "fonts": {"present": ["Arial", "DejaVu Sans", "Ubuntu"], "metrics": {"Arial": 100, "serif": 101}},
-    "audio": "deadbeef",
+    "audio": {"hash": "deadbeef", "sampleRate": 48000, "channels": 2},
     "codecs": {"h264": "probably", "vp9": "probably"},
     "screen": [1366, 768],
     "avail": [1366, 740],
@@ -18,6 +22,16 @@ GOOD = {
     "locale": "en-US",
     "dpr": 1,
     "hardwareConcurrency": 16,
+    "main_world": {
+        "userAgent": "Mozilla/5.0",
+        "webdriver": False,
+        "renderer": "ANGLE (AMD, RADV PHOENIX)",
+        "marker": None,
+        "timezone": "America/Sao_Paulo",
+        "dpr": 1,
+        "screen": [1366, 768],
+        "hardwareConcurrency": 16,
+    },
 }
 
 

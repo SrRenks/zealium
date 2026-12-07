@@ -76,7 +76,11 @@ COHERENCE_SCRIPT = r"""
     oscillator.start(0);
     const rendered = await context.startRendering();
     const data = rendered.getChannelData(0);
-    audio = hash(Array.from(data.slice(0, 2000)).map((value) => value.toFixed(4)).join(','));
+    audio = {
+      hash: hash(Array.from(data.slice(0, 2000)).map((value) => value.toFixed(4)).join(',')),
+      sampleRate: context.sampleRate,
+      channels: context.destination.channelCount,
+    };
   } catch (error) {
     audio = null;
   }
@@ -91,6 +95,10 @@ COHERENCE_SCRIPT = r"""
 
   const resolved = Intl.DateTimeFormat().resolvedOptions();
   return {
+    userAgent: navigator.userAgent,
+    webdriver: navigator.webdriver === true,
+    renderer: renderer,
+    marker: typeof window.__zealiumTamper === 'undefined' ? null : window.__zealiumTamper,
     canvas: { first: drawOne, second: drawTwo },
     webgl: { vendor: vendor, renderer: renderer, extensions: extensions, maxTexture: maxTexture },
     fonts: { metrics: metrics, present: present },
@@ -106,6 +114,29 @@ COHERENCE_SCRIPT = r"""
     locale: resolved.locale,
     hardwareConcurrency: navigator.hardwareConcurrency,
     pdfViewer: navigator.pdfViewerEnabled,
+  };
+})()
+"""
+
+MAIN_WORLD_SCRIPT = r"""
+(() => {
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl');
+  let renderer = null;
+  if (gl) {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  }
+  const resolved = Intl.DateTimeFormat().resolvedOptions();
+  return {
+    userAgent: navigator.userAgent,
+    webdriver: navigator.webdriver === true,
+    renderer: renderer,
+    marker: window.__zealiumTamper ?? null,
+    timezone: resolved.timeZone,
+    dpr: devicePixelRatio,
+    screen: [screen.width, screen.height],
+    hardwareConcurrency: navigator.hardwareConcurrency,
   };
 })()
 """
@@ -137,7 +168,17 @@ def evaluate_coherence(data: dict) -> dict:
     add("fonts_present", len(present) >= 3, present)
     metrics = fonts.get("metrics") or {}
     add("text_metrics", len(set(metrics.values())) >= 2, metrics)
-    add("audio_present", bool(data.get("audio")), data.get("audio"))
+    add("fonts_distinct", len(set(metrics.values())) >= 2, sorted(set(metrics.values())))
+    audio = data.get("audio")
+    add("audio_present", bool(audio), audio)
+    add(
+        "audio_config",
+        isinstance(audio, dict) and int(audio.get("sampleRate") or 0) > 0
+        and int(audio.get("channels") or 0) > 0,
+        audio if isinstance(audio, dict) else None,
+    )
+    main_world = data.get("main_world") or {}
+    add("world_consistency", _world_matches(data, main_world), main_world)
     codecs = data.get("codecs") or {}
     add("codec_support", any(bool(value) for value in codecs.values()), codecs)
     screen = data.get("screen") or [0, 0]
@@ -171,11 +212,14 @@ def evaluate_coherence(data: dict) -> dict:
 
 
 async def run_coherence(page) -> dict:
-    """Run the corpus against a page and return the verdict."""
+    """Run the corpus in both worlds and return the verdict."""
 
     data = await page.evaluate_isolated(COHERENCE_SCRIPT)
     if not isinstance(data, dict):
         raise ValueError("coherence script returned no payload")
+    main_world = await page.evaluate(MAIN_WORLD_SCRIPT)
+    if isinstance(main_world, dict):
+        data["main_world"] = main_world
     return evaluate_coherence(data)
 
 
@@ -218,3 +262,20 @@ class CoherenceSite:
         writer.write(head + self._body)
         await writer.drain()
         writer.close()
+
+def _world_matches(isolated: dict, main: dict) -> bool:
+    if not main:
+        return False
+    for key in (
+        "userAgent",
+        "webdriver",
+        "renderer",
+        "marker",
+        "timezone",
+        "dpr",
+        "hardwareConcurrency",
+    ):
+        if isolated.get(key) != main.get(key):
+            return False
+    return isolated.get("screen") == main.get("screen")
+

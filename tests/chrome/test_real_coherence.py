@@ -32,7 +32,8 @@ def test_coherence_corpus_runs(tmp_path) -> None:
                     assert by_name["canvas_stable"]["ok"] is True
                     assert by_name["fonts_present"]["ok"] is True
                     assert by_name["codec_support"]["ok"] is True
-                    assert result["total"] == 12
+                    assert by_name["world_consistency"]["ok"] is True
+                    assert result["total"] == 15
                 finally:
                     await browser.close()
         finally:
