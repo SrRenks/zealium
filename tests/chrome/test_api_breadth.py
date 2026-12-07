@@ -38,6 +38,14 @@ def test_frames_and_uploads(tmp_path) -> None:
                 assert await inner[0].evaluate_isolated(
                     "document.querySelector('#inside').textContent"
                 ) == "nested"
+                await page.evaluate(
+                    "document.querySelector('iframe').srcdoc = \"<p id='inside'>changed</p>\""
+                )
+                await asyncio.sleep(0.3)
+                assert await inner[0].evaluate_isolated(
+                    "document.querySelector('#inside').textContent"
+                ) == "changed"
+                assert await page.evaluate("alert('x'); 2") == 2
                 await page.locator("#upload").set_input_files(upload)
                 assert await page.evaluate(
                     "document.querySelector('#upload').files[0].name"
