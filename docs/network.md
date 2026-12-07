@@ -1,0 +1,47 @@
+# Network verification
+
+## TLS fingerprints
+
+`zealium.network.tls.parse_client_hello` returns both `ja3` and `ja4`. The engine captures a real ClientHello from Chrome through a loopback listener; it never synthesizes one.
+
+Use JA4 as the comparison value. In a measured Chrome for Testing 158 run, three fresh profiles produced three different JA3 hashes but the same JA4: `t13d1518h2_8daaf6152771_4980c97edce0`. JA3 is sensitive to extension order and GREASE; JA4 sorts the inputs. A test that asserts JA3 stability would chase noise.
+
+The engine does not spoof TLS. The value being judged is the real Chrome stack behind a CONNECT proxy; MITM or patched BoringSSL would replace it and is out of scope.
+
+## HTTP/2 and HTTP/3
+
+Through the TCP CONNECT relay, Chrome negotiates HTTP/2 and reports `http=http/2` in the Cloudflare trace. HTTP/3 is not available because the relay has no UDP path. This is a documented tradeoff: an HTTP/3-capable egress needs UDP and is a separate design.
+
+The HTTP/2 SETTINGS shape observed from Chrome 158 is:
+
+```text
+1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p
+```
+
+No per-version baseline is enforced yet.
+
+## Exit probe
+
+`zealium.network.exit.probe_exit(page)` fetches Cloudflare's trace and ipinfo from inside the page, so the request follows the session's network path. It compares the two answers and fails closed on:
+
+- `trace_missing`, `ipinfo_missing`
+- `exit_ip_mismatch`
+- `country_mismatch`, `country_missing`
+- `timezone_missing`
+
+It is direct-exit only. A proxy exit needs the proxy under test, real credentials and an accepted-risk target; that is asset-gated.
+
+## DNS
+
+With a CONNECT proxy, DNS is remote: Chrome sends the hostname to the proxy and the proxy resolves it. A local resolver is only used for the proxy host itself. This is enforced by architecture, not by a netlog assertion in CI.
+
+## Header guard
+
+`Network.setExtraHTTPHeaders` is denied at the CDP layer. UA and Client Hints come from `Emulation.setUserAgentOverride` and the binary-aware derivation, not from injected headers. A request-header-order canary is not implemented yet.
+
+## Limits
+
+- No residential or datacenter proxy was used in this run.
+- No HTTP/3 path exists.
+- The exit probe calls two public services; their availability is not controlled here.
+- No vendor visibility is measured.

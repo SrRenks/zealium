@@ -39,6 +39,7 @@ def parse_client_hello(data: bytes) -> dict:
         raise TlsError("malformed ClientHello") from exc
     curves = _supported_groups(extensions)
     formats = _point_formats(extensions)
+    ja4 = _ja4(version, ciphers, extensions)
     ja3_string = ",".join(
         (
             str(version),
@@ -56,6 +57,7 @@ def parse_client_hello(data: bytes) -> dict:
         "formats": formats,
         "ja3": hashlib.md5(ja3_string.encode("ascii")).hexdigest(),
         "ja3_string": ja3_string,
+        "ja4": ja4,
     }
 
 
@@ -104,6 +106,74 @@ def _point_formats(extensions: list[tuple[int, bytes]]) -> list[int]:
     for extension, payload in extensions:
         if extension == 11 and payload:
             return list(payload[1 : 1 + payload[0]])
+    return []
+
+
+def _ja4(version: int, ciphers: list[int], extensions: list[tuple[int, bytes]]) -> str:
+    """Return the JA4 fingerprint of a parsed ClientHello."""
+
+    versions = _supported_versions(extensions)
+    chosen = max(versions) if versions else version
+    version_tag = {0x0304: "13", 0x0303: "12", 0x0302: "11", 0x0301: "10"}.get(chosen, "00")
+    sni = "d" if any(extension == 0 for extension, _ in extensions) else "i"
+    alpn = _alpn_values(extensions)
+    alpn_tag = f"{alpn[0][0]}{alpn[0][-1]}" if alpn and alpn[0] else "00"
+    cipher_codes = sorted(
+        {f"{cipher:04x}" for cipher in ciphers if not _is_grease(cipher)}
+    )
+    extension_codes = sorted(
+        {f"{extension:04x}" for extension, _ in extensions if extension not in (0, 16)}
+    )
+    signature_algorithms = _signature_algorithms(extensions)
+    signature_part = ""
+    if signature_algorithms:
+        codes = ",".join(
+            f"{algorithm:04x}"
+            for algorithm in sorted(signature_algorithms)
+            if not _is_grease(algorithm)
+        )
+        signature_part = "_" + codes
+    extension_text = ",".join(extension_codes) + signature_part
+    cipher_hash = hashlib.sha256(",".join(cipher_codes).encode("ascii")).hexdigest()[:12]
+    extension_hash = hashlib.sha256(extension_text.encode("ascii")).hexdigest()[:12]
+    prefix = (
+        f"t{version_tag}{sni}{len(cipher_codes):02d}{len(extension_codes):02d}{alpn_tag}"
+    )
+    return f"{prefix}_{cipher_hash}_{extension_hash}"
+
+
+def _is_grease(value: int) -> bool:
+    return value & 0x0F0F == 0x0A0A
+
+
+def _supported_versions(extensions: list[tuple[int, bytes]]) -> list[int]:
+    for extension, payload in extensions:
+        if extension == 43 and len(payload) >= 1:
+            length = payload[0]
+            return [_u16(payload, 1 + index * 2) for index in range(length // 2)]
+    return []
+
+
+def _alpn_values(extensions: list[tuple[int, bytes]]) -> list[bytes]:
+    for extension, payload in extensions:
+        if extension != 16 or len(payload) < 2:
+            continue
+        total = _u16(payload, 0)
+        cursor = 2
+        values: list[bytes] = []
+        while cursor < 2 + total and cursor < len(payload):
+            size = payload[cursor]
+            values.append(payload[cursor + 1 : cursor + 1 + size])
+            cursor += 1 + size
+        return values
+    return []
+
+
+def _signature_algorithms(extensions: list[tuple[int, bytes]]) -> list[int]:
+    for extension, payload in extensions:
+        if extension == 13 and len(payload) >= 2:
+            length = _u16(payload, 0)
+            return [_u16(payload, 2 + index * 2) for index in range(length // 2)]
     return []
 
 

@@ -21,7 +21,7 @@ These are measured limits, not disclaimers.
 - Checkpoints store the URL, step index and extracted values. Cookies and storage are not restored on resume.
 - Challenge detection raises by policy. Wait and handoff policies are not implemented.
 - The scheduler has no rate limiting, proxy health checks or fleet orchestration.
-- Workers and service workers are not injected; see [decisions/D-S8-1.md](decisions/D-S8-1.md). A ClientHello/JA3 capture harness exists in `zealium.network.tls`, but the doctor does not report TLS and no per-version baseline is kept; see [decisions/D-S11-1.md](decisions/D-S11-1.md).
+- Workers and service workers are not injected; see [decisions/D-S8-1.md](decisions/D-S8-1.md). A ClientHello capture harness returns JA3 and JA4 in `zealium.network.tls`; the doctor does not report TLS and no per-version HTTP/2 baseline is kept; see [decisions/D-S11-1.md](decisions/D-S11-1.md) and [network.md](network.md).
 - Locators resolve against visible controls; a text locator does not see bare text inside an unlisted element.
 
 ## Claims
