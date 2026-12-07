@@ -13,18 +13,30 @@ MIN_DWELL = 0.045
 MAX_DWELL = 0.135
 MIN_FLIGHT = 0.035
 MAX_FLIGHT = 0.160
+MIN_HOVER = 0.03
+MAX_HOVER = 0.200
 
 
 def dwell(rng: random.Random, speed: float = 1.0) -> float:
-    """Key hold time in seconds."""
+    """Key hold time in seconds, skewing toward short holds."""
 
-    return _scaled(rng.uniform(MIN_DWELL, MAX_DWELL), speed)
+    return _scaled(_bounded(rng.lognormvariate(-2.53, 0.35), MIN_DWELL, MAX_DWELL), speed)
 
 
 def flight(rng: random.Random, speed: float = 1.0) -> float:
-    """Time between key events in seconds."""
+    """Time between key events in seconds, with a long tail."""
 
-    return _scaled(rng.uniform(MIN_FLIGHT, MAX_FLIGHT), speed)
+    return _scaled(_bounded(rng.lognormvariate(-2.59, 0.42), MIN_FLIGHT, MAX_FLIGHT), speed)
+
+
+def hover_dwell(rng: random.Random) -> float:
+    """A short pause on a target before pressing, for hover intent."""
+
+    return _bounded(rng.lognormvariate(-2.53, 0.40), MIN_HOVER, MAX_HOVER)
+
+
+def _bounded(value: float, low: float, high: float) -> float:
+    return min(high, max(low, value))
 
 
 def idle_gap(rng: random.Random) -> float:

@@ -11,7 +11,7 @@ import random
 from dataclasses import dataclass
 
 from ..cdp.session import Session
-from .trajectory import Point, trajectory
+from .trajectory import Point, hover_dwell, trajectory
 from .typing import Keystroke, strokes_for
 
 _SHIFT_MODIFIER = 8
@@ -61,6 +61,7 @@ class HumanInput:
         """Move to a point, press and release."""
 
         await self.move_to(x, y)
+        await asyncio.sleep(hover_dwell(self._rng))
         pressed = {"button": button, "buttons": 1, "clickCount": 1}
         released = {"button": button, "buttons": 0, "clickCount": 1}
         await self._mouse("mousePressed", x, y, pressed)
