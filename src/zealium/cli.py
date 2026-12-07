@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"zealium {__version__}")
         return 0
     if arguments.command == "profiles":
-        return _list_profiles()
+        return _profiles(arguments)
     if arguments.command == "doctor":
         return _doctor(arguments)
     if arguments.command == "install":
@@ -42,7 +42,10 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("version", help="print the engine version")
     profiles = subparsers.add_parser("profiles", help="manage profiles")
-    profiles.add_argument("action", choices=["list"], help="action to run")
+    profiles.add_argument("action", choices=["list", "health"], help="action to run")
+    profiles.add_argument("name", nargs="?", help="profile name for health")
+    profiles.add_argument("--json", action="store_true", help="print health as JSON")
+    profiles.add_argument("--profiles-dir", default=None, help="profiles root")
     doctor = subparsers.add_parser("doctor", help="measure a profile against its identity")
     doctor.add_argument("--profile", required=True, help="profile name to open")
     doctor.add_argument("--headless", action="store_true", help="run the browser headless")
@@ -57,9 +60,37 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _list_profiles() -> int:
-    root = Path(os.environ.get("ZEALIUM_HOME", "~/.zealium")).expanduser()
-    store = ProfileStore(root)
+def _profiles_root(arguments: argparse.Namespace) -> Path:
+    value = getattr(arguments, "profiles_dir", None) or os.environ.get("ZEALIUM_HOME", "~/.zealium")
+    return Path(value).expanduser()
+
+
+def _profiles(arguments: argparse.Namespace) -> int:
+    if arguments.action == "health":
+        return _profile_health(arguments)
+    return _list_profiles(_profiles_root(arguments))
+
+
+def _profile_health(arguments: argparse.Namespace) -> int:
+    if not getattr(arguments, "name", None):
+        print("profiles health needs a profile name", file=sys.stderr)
+        return 2
+    store = ProfileStore(_profiles_root(arguments))
+    profile = store.get(arguments.name)
+    from .diagnostics.profile import profile_health
+
+    report = profile_health(profile)
+    if arguments.json:
+        print(json.dumps(report, indent=2))
+        return 0
+    print(f"{report['profile']}: {report['verdict']}")
+    for code in report["codes"]:
+        print(f"  {code}")
+    return 0
+
+
+def _list_profiles(root: Path | str = "~/.zealium") -> int:
+    store = ProfileStore(Path(root).expanduser())
     if not store.root.is_dir():
         print(f"no profiles under {store.root}")
         return 0

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +21,7 @@ from ..identity.derive import resolve
 from ..identity.facts import GeoFacts, HostFacts
 from ..stealth.injector import Injector
 from ..types import Capabilities, Identity, Policy, Profile
+from .._version import __version__
 from .page import Page
 
 
@@ -233,7 +236,52 @@ class Browser:
     async def close(self) -> None:
         for page in list(self._pages):
             await page.close(ignore=True)
+        connection = self._connection
+        process = self._process
+        graceful = False
+        if connection is not None and not connection.closed:
+            try:
+                await connection.send("Browser.close", timeout=5.0)
+                graceful = True
+            except Exception:
+                graceful = False
+            if process is not None:
+                try:
+                    await asyncio.wait_for(process.wait(), 10.0)
+                except asyncio.TimeoutError:
+                    graceful = False
+        self._write_meta("graceful" if graceful else "forced")
         await self._shutdown()
+
+    def _write_meta(self, close_kind: str) -> None:
+        """Record profile lifecycle facts atomically; never raise."""
+
+        path = self.profile.meta_path
+        data: dict[str, Any] = {}
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+        except (OSError, json.JSONDecodeError):
+            data = {}
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        data.setdefault("created_at", now)
+        data.update(
+            {
+                "last_used_at": now,
+                "last_close": close_kind,
+                "engine_version": __version__,
+                "renderer": self.host.gpu_renderer if self.host else None,
+            }
+        )
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            temporary.chmod(0o600)
+            temporary.replace(path)
+        except OSError:
+            return
 
     async def _shutdown(self) -> None:
         connection = self._connection
