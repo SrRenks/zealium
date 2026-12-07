@@ -27,6 +27,7 @@ class _Key:
 _CONTROL = _Key("Control", "ControlLeft", 17)
 _SHIFT = _Key("Shift", "ShiftLeft", 16)
 _BACKSPACE = _Key("Backspace", "Backspace", 8)
+_TAB = _Key("Tab", "Tab", 9)
 
 
 class HumanInput:
@@ -180,3 +181,37 @@ class HumanInput:
 
     def _pause(self, seconds: float, jitter: float) -> float:
         return max(0.0, (seconds + self._rng.uniform(-jitter, jitter)) / self._speed)
+
+    async def tab(self, count: int = 1) -> None:
+        """Press Tab the given number of times, with a human pause."""
+
+        for _ in range(max(0, count)):
+            await self._raw_key(_TAB, True, 0)
+            await asyncio.sleep(self._pause(0.03, 0.01))
+            await self._raw_key(_TAB, False, 0)
+            await asyncio.sleep(self._pause(0.04, 0.015))
+
+    async def drag(
+        self,
+        start: tuple[float, float],
+        end: tuple[float, float],
+        *,
+        button: str = "left",
+    ) -> None:
+        """Press, move along a path with the button held, then release."""
+
+        await self.move_to(*start)
+        await asyncio.sleep(hover_dwell(self._rng))
+        pressed = {"button": button, "buttons": 1, "clickCount": 1}
+        await self._mouse("mousePressed", start[0], start[1], pressed)
+        for point in trajectory(Point(*start), Point(*end), self._rng):
+            await self._mouse(
+                "mouseMoved",
+                point.x,
+                point.y,
+                {"button": button, "buttons": 1},
+            )
+            await asyncio.sleep(self._pause(0.012, 0.006))
+        released = {"button": button, "buttons": 0, "clickCount": 1}
+        await self._mouse("mouseReleased", end[0], end[1], released)
+        self._position = Point(*end)
