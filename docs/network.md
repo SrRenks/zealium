@@ -37,7 +37,11 @@ With a CONNECT proxy, DNS is remote: Chrome sends the hostname to the proxy and 
 
 ## Header guard
 
-`Network.setExtraHTTPHeaders` is denied at the CDP layer. UA and Client Hints come from `Emulation.setUserAgentOverride` and the binary-aware derivation, not from injected headers. A request-header-order canary is not implemented yet.
+`Network.setExtraHTTPHeaders` is denied at the CDP layer. UA and Client Hints come from `Emulation.setUserAgentOverride` and the binary-aware derivation, not from injected headers. A loopback canary test asserts that a request carries no `X-Zealium`, `Proxy-Connection` or `X-Forwarded-For` header. Header order is not compared to stock Chrome yet.
+
+## Proxy health
+
+`ProxyRelay.check()` performs one CONNECT through the relay and returns `ok`, the upstream status and an error. The unit tests cover a working upstream, a 407 upstream and a relay that cannot reach its upstream. A failed check is a fail-closed signal; the engine never falls back to a direct connection.
 
 ## Limits
 
