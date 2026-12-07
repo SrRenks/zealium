@@ -15,6 +15,13 @@ FORBIDDEN: frozenset[str] = frozenset(
         "Console.enable",
         "Debugger.enable",
         "Log.enable",
+        "Runtime.addBinding",
+        "Runtime.compileScript",
+        "Runtime.getProperties",
+        "Runtime.setAsyncCallStackDepth",
+        "Runtime.discardConsoleEntries",
+        "Fetch.enable",
+        "Network.setExtraHTTPHeaders",
     }
 )
 
