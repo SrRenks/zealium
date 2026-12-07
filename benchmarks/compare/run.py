@@ -159,11 +159,16 @@ async def main(args) -> int:
                     payload = scenario.get("payload")
                     if isinstance(payload, dict):
                         summary = evaluate_checks(payload)
+                        details = {check["name"]: check["detail"] for check in summary["checks"]}
+                        renderer = str(details.get("webgl_renderer") or "")
                         run["scenario"] = {
                             "score": summary["score"],
                             "passed": summary["passed"],
                             "total": summary["total"],
                             "failed": [check["name"] for check in summary["checks"] if not check["ok"]],
+                            "checks": summary["checks"],
+                            "renderer": renderer,
+                            "gpu_ok": "swiftshader" not in renderer.lower(),
                         }
                     if args.public:
                         creep = await run_arm(tool, CREEPJS, None, None)

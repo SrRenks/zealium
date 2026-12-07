@@ -36,7 +36,9 @@ def main() -> int:
     started = time.monotonic()
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, executable_path=CHROME)
+            browser = playwright.chromium.launch(
+                headless=True, executable_path=CHROME, args=BENCH_ARGS
+            )
             result["startup_ms"] = round((time.monotonic() - started) * 1000)
             page = browser.new_page(viewport={"width": 1360, "height": 740}, screen={"width": 1366, "height": 768})
             page.goto(args.url, wait_until="load", timeout=60000)
