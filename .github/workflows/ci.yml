@@ -73,3 +73,27 @@ jobs:
         run: ruff check src tests
       - name: Test
         run: pytest -q
+
+  headful:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pytest
+      - name: Locate Chrome
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "ZEALIUM_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            URL=$(python -c "import json,urllib.request; d=json.load(urllib.request.urlopen('https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json')); print([x['url'] for x in d['channels']['Stable']['downloads']['chrome'] if x['platform']=='linux64'][0])")
+            curl -fsSL "$URL" -o "$RUNNER_TEMP/chrome.zip"
+            unzip -q "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+            echo "ZEALIUM_CHROME=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          fi
+      - name: Headful smoke
+        run: xvfb-run -a --server-args="-screen 0 1920x1080x24" pytest tests/chrome/test_headful.py -q

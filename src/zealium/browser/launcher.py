@@ -157,7 +157,7 @@ def _launch_options(
         options = replace(
             options,
             window_size="1360,740",
-            screen_size="1366x768",
+            screen_info="{0,0 1366x768 devicePixelRatio=1 workAreaBottom=40}",
             user_agent=_user_agent_from_version(version_text),
             branded=_branded_from_version(version_text),
         )

@@ -25,6 +25,21 @@ from .._version import __version__
 from .page import Page
 
 
+def _renderer_class(renderer: str | None) -> str:
+    """Classify the observed renderer without changing it."""
+
+    lowered = (renderer or "").lower()
+    if not lowered:
+        return "unknown"
+    if any(name in lowered for name in ("swiftshader", "llvmpipe", "softpipe")):
+        return "software"
+    if "vulkan" in lowered:
+        return "hardware-vulkan"
+    if "opengl" in lowered or "angle (" in lowered:
+        return "hardware-gl"
+    return "unknown"
+
+
 class Browser:
     """One browser process, one pipe, many pages."""
 
@@ -56,6 +71,7 @@ class Browser:
         self.user_agent: str | None = None
         self.user_agent_metadata: dict | None = None
         self.branded = False
+        self.renderer_class = "unknown"
         self.workers: list[Session] = []
         self.input_backend = "cdp"
         self._download_path: Path | None = None
@@ -99,6 +115,9 @@ class Browser:
                         "stderr": detail,
                     },
                 ) from exc
+            self.renderer_class = _renderer_class(
+                self.host.gpu_renderer if self.host else None
+            )
             if self._headless:
                 agent = str(self.version.get("userAgent", ""))
                 if "HeadlessChrome" in agent:
@@ -139,9 +158,10 @@ class Browser:
         self.capabilities = Capabilities(
             transport="pipe",
             headful=not self._headless,
+            gpu_renderer=self.host.gpu_renderer if self.host else None,
+            renderer_class=self.renderer_class,
             chrome_version=str(self.version.get("product", "")),
             persistent=self.profile.persistent,
-            gpu_renderer=self.host.gpu_renderer if self.host else None,
         )
         return self
 

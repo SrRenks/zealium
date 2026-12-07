@@ -37,6 +37,7 @@ def test_scenario_reports_clean_control_plane(tmp_path) -> None:
                     assert "pointer" in by_name and "taskbar" in by_name
                     assert result["screen"] == [1366, 768]
                     assert result["window"][0] == 1360
+                    assert by_name["taskbar"]["ok"] is True
                     assert result["score"] >= 0.75
                     assert "HeadlessChrome" not in await page.evaluate("navigator.userAgent")
                     entropy = await page.evaluate(
