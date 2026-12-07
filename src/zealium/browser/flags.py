@@ -57,6 +57,7 @@ class LaunchOptions:
     accept_lang: str | None = None
     window_size: str | None = None
     screen_size: str | None = None
+    screen_info: str | None = None
     user_agent: str | None = None
     branded: bool = False
     headless: bool = False
@@ -78,7 +79,9 @@ def _identity_flags(options: LaunchOptions) -> list[str]:
         flags.append(f"--accept-lang={options.accept_lang}")
     if options.window_size:
         flags.append(f"--window-size={options.window_size}")
-    if options.screen_size:
+    if options.screen_info:
+        flags.append(f"--screen-info={options.screen_info}")
+    elif options.screen_size:
         flags.append(f"--screen-info={{0,0 {options.screen_size}}}")
     if options.user_agent:
         flags.append(f"--user-agent={options.user_agent}")

@@ -99,6 +99,7 @@ class Capabilities:
     headful: bool = True
     os_input: bool = False
     gpu_renderer: str | None = None
+    renderer_class: str = "unknown"
     chrome_version: str = ""
     persistent: bool = True
     geo: bool = False
