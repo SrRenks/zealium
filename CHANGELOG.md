@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 (2026-12-07)
+
+- Benchmark truth repair: Playwright and Patchright arms now receive their GPU and screen flags. The earlier SwiftShader result was a harness bug and is withdrawn. The harness records the renderer, full check details and a `gpu_ok` flag, and the corrected five-tool run is committed.
+- Profile lifecycle: `Browser.close` sends CDP `Browser.close` and waits for exit before the process fallback, so cookies flush. `meta.json` records close type, and `zealium profiles health NAME --json` reports cookie counts, limits, lock, integrity and close state as codes.
+- Frame lifecycle: frame-scoped evaluation recovers from a lost execution context, iframe sessions receive user agent and identity overrides, top pages are patched once, and JavaScript dialogs are dismissed on any session.
+- CDP audit: `Runtime.addBinding`, `Runtime.compileScript`, `Runtime.getProperties`, `Fetch.enable` and `Network.setExtraHTTPHeaders` are denied. `ZEALIUM_CDP_AUDIT_FILE` records method names, sessions and parameter keys without values. A Linux test inspects the launch line for banned automation flags.
+- Display and renderer: headless launches request a 1366x768 screen with a 40 px work area and DPR 1, so the taskbar check passes without scripting. `Capabilities.renderer_class` reports `hardware-vulkan`, `hardware-gl` or `software`.
+- Frame graph: first-level OOPIF targets are registered by frame id and appear in `Page.frames()`. `Frame` resolves role, text and CSS locators, snapshots and human input, with click coordinates translated to the top page. Iframe sessions auto-attach for nested frames.
+- Coherence corpus: 15 checks, adding font metric vectors, audio configuration and a cross-world consistency check. A synthetic main-world patch is caught by a negative-control test. Taskbar now passes through the work-area display.
+- Network: the ClientHello parser reports JA4 alongside JA3. `probe_exit` compares Cloudflare trace and ipinfo from inside the page and fails closed. Network documentation records the HTTP/2 shape and the HTTP/3 gap through the CONNECT relay.
+- Behaviour: key hold and flight use bounded log-normal distributions, clicks pause on the target before pressing, and a seeded Kolmogorov-Smirnov test separates the model from a uniform control.
+- Benchmark pilot: a three-block, five-tool run with percentile bootstrap intervals and paired differences. Every block produced identical values, so the intervals are zero-width; the report says that means no observed variance, not precision.
+- Warm-up: `WarmupPlan` and `run_warmup` visit explicit HTTP(S) pages, dwell and scroll through the human controller, and report real elapsed time plus per-site storage counts. Nothing is backdated or imported.
+- External binaries: `zealium browser check --executable PATH` inspects a user-supplied Chrome-like binary without launching it. The engine still does not build or patch Chromium.
+- CI: pull requests run Linux unit tests, the Chrome suite and an Xvfb headful job; the full macOS and Windows matrix still runs on every push to `main`.
+
 ## 1.4.0 (2026-12-06)
 
 - Automation now runs in an isolated world: locators, snapshots and task actions cannot be seen from the page's main world. `page.evaluate` and task `eval` steps stay main-world.

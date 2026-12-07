@@ -2,12 +2,12 @@
 
 A Linux-first Chrome engine that drives a real browser over the Chrome DevTools pipe. No debug port, no Playwright, no pychrome. It resolves an identity that agrees with the machine and the exit geography, runs tasks, and measures what a page can actually see.
 
-Status: 1.4.0. Linux x86_64 with Chrome stable. Windows and macOS are not supported in 1.0.
+Status: 1.5.0. Linux x86_64 with Chrome stable. Windows and macOS are not supported in 1.0.
 
 ## Install
 
 ```bash
-pip install zealium==1.4.0
+pip install zealium==1.5.0
 zealium install          # optional: Chrome for Testing into ~/.zealium/browsers
 export ZEALIUM_CHROME=/path/to/chrome
 ```
@@ -40,6 +40,13 @@ Locators work by role, accessible name, text or CSS:
 ```python
 await page.get_by_role("button", name="Sign in").click()
 await page.get_by_role("textbox", name="Email").fill("user@example.com")
+```
+
+Frame locators, profile health, warm-up plans and coherence checks are covered in `docs/`:
+
+```python
+from zealium.warmup import WarmupPlan, WarmupSite, run_warmup
+report = await run_warmup(page, WarmupPlan(sites=(WarmupSite("https://example.com/"),)))
 ```
 
 Tasks run explicit steps and write a checkpoint after each one:
