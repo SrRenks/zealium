@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import logging
+import os
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -52,6 +54,22 @@ class Connection:
         """Send one command and wait for its result."""
 
         check(method)
+        audit = os.environ.get("ZEALIUM_CDP_AUDIT_FILE")
+        if audit:
+            try:
+                with open(audit, "a", encoding="utf-8") as handle:
+                    handle.write(
+                        json.dumps(
+                            {
+                                "method": method,
+                                "session": session_id,
+                                "params": sorted((params or {}).keys()),
+                            }
+                        )
+                        + "\n"
+                    )
+            except OSError:
+                pass
         if self._closed:
             raise TargetClosed(
                 "CDP connection is closed",

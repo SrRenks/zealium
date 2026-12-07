@@ -85,6 +85,42 @@ def test_forbidden_method_never_reaches_the_transport() -> None:
     asyncio.run(scenario())
 
 
+def test_privileged_runtime_and_fetch_methods_are_forbidden() -> None:
+    from zealium.cdp.methods import is_allowed
+
+    for method in (
+        "Runtime.addBinding",
+        "Runtime.compileScript",
+        "Runtime.getProperties",
+        "Fetch.enable",
+        "Network.setExtraHTTPHeaders",
+        "Runtime.enable",
+    ):
+        assert is_allowed(method) is False, method
+    assert is_allowed("Runtime.evaluate") is True
+
+
+def test_audit_tap_records_methods_without_values(tmp_path, monkeypatch) -> None:
+    audit = tmp_path / "cdp.jsonl"
+    monkeypatch.setenv("ZEALIUM_CDP_AUDIT_FILE", str(audit))
+
+    async def scenario() -> None:
+        transport = FakeTransport()
+        connection = Connection(transport)
+        task = asyncio.create_task(
+            connection.send("Runtime.evaluate", {"expression": "2+2", "secret": "x"}, timeout=1.0)
+        )
+        await _until(lambda: bool(transport.messages))
+        connection.receive({"id": transport.messages[0]["id"], "result": {"ok": True}})
+        await task
+
+    asyncio.run(scenario())
+    record = json.loads(audit.read_text(encoding="utf-8").strip())
+    assert record["method"] == "Runtime.evaluate"
+    assert record["params"] == ["expression", "secret"]
+    assert "2+2" not in audit.read_text(encoding="utf-8")
+
+
 def test_close_fails_pending_commands() -> None:
     async def scenario() -> None:
         transport = FakeTransport()
