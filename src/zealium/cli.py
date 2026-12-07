@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if arguments.command == "profiles":
         return _profiles(arguments)
+    if arguments.command == "browser":
+        return _browser(arguments)
     if arguments.command == "doctor":
         return _doctor(arguments)
     if arguments.command == "install":
@@ -46,6 +48,9 @@ def _build_parser() -> argparse.ArgumentParser:
     profiles.add_argument("name", nargs="?", help="profile name for health")
     profiles.add_argument("--json", action="store_true", help="print health as JSON")
     profiles.add_argument("--profiles-dir", default=None, help="profiles root")
+    browser = subparsers.add_parser("browser", help="inspect an external browser binary")
+    browser.add_argument("action", choices=["check"], help="action to run")
+    browser.add_argument("--executable", required=True, help="browser binary to inspect")
     doctor = subparsers.add_parser("doctor", help="measure a profile against its identity")
     doctor.add_argument("--profile", required=True, help="profile name to open")
     doctor.add_argument("--headless", action="store_true", help="run the browser headless")
@@ -101,6 +106,14 @@ def _list_profiles(root: Path | str = "~/.zealium") -> int:
     for name in names:
         print(name)
     return 0
+
+
+def _browser(arguments: argparse.Namespace) -> int:
+    from .browser.compat import verify_executable
+
+    report = verify_executable(arguments.executable)
+    print(json.dumps(report, indent=2))
+    return 0 if report["supported"] else 1
 
 
 def _doctor(arguments: argparse.Namespace) -> int:
