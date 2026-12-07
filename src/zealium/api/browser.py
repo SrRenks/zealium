@@ -74,6 +74,7 @@ class Browser:
         self.branded = False
         self.renderer_class = "unknown"
         self.workers: list[Session] = []
+        self.frame_sessions: dict[str, tuple[Session, str, str, str]] = {}
         self.input_backend = "cdp"
         self._download_path: Path | None = None
         self._download_seen: set[str] = set()
@@ -193,6 +194,19 @@ class Browser:
                         {"source": patch.source},
                     )
                 await self._apply_session_identity(session)
+                await session.send(
+                    "Target.setAutoAttach",
+                    {"autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True},
+                )
+                tree = await session.send("Page.getFrameTree")
+                frame = tree["frameTree"]["frame"]
+                parent = str(info.get("parentId") or info.get("parentFrameId") or "")
+                self.frame_sessions[str(frame["id"])] = (
+                    session,
+                    parent,
+                    str(frame.get("url", "")),
+                    str(frame.get("name", "")),
+                )
         except Exception:
             pass
         finally:
@@ -285,6 +299,7 @@ class Browser:
         page.identity = self.identity
         page.host = self.host
         page.injector = self.injector
+        page.frame_sessions = self.frame_sessions
         page.user_agent = self.user_agent
         page.user_agent_metadata = self.user_agent_metadata
         page.input_backend = self.input_backend

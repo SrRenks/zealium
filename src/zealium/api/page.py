@@ -45,6 +45,7 @@ class Page:
         self.user_agent_metadata: dict | None = None
         self._worlds: dict[str, int] = {}
         self._frame_id: str | None = None
+        self.frame_sessions: dict[str, tuple[Any, str, str, str]] = {}
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -209,7 +210,35 @@ class Page:
                 Frame(self, str(frame["id"]), str(frame.get("url", "")), str(frame.get("name", "")))
             )
             stack.extend(node.get("childFrames") or [])
+        seen = {frame.id for frame in frames}
+        for frame_id, (session, parent, url, name) in self.frame_sessions.items():
+            if parent == self._target_id and frame_id not in seen:
+                frames.append(Frame(self, frame_id, url, name, session=session))
         return frames
+
+    async def evaluate_isolated_on_session(
+        self, session: Any, frame_id: str, expression: str
+    ) -> Any:
+        """Evaluate in an isolated world owned by an OOPIF session."""
+
+        created = await session.send(
+            "Page.createIsolatedWorld",
+            {"frameId": frame_id, "worldName": "zealium"},
+        )
+        result = await session.send(
+            "Runtime.evaluate",
+            {
+                "expression": expression,
+                "contextId": int(created["executionContextId"]),
+                "returnByValue": True,
+                "awaitPromise": True,
+            },
+        )
+        details = result.get("exceptionDetails")
+        if details:
+            text = details.get("exception", {}).get("description") or details.get("text", "")
+            raise CdpError(f"frame evaluation failed: {text}", data=details)
+        return result.get("result", {}).get("value")
 
     async def evaluate_isolated_in_frame(self, frame_id: str, expression: str) -> Any:
         """Evaluate in an isolated world scoped to a specific frame."""
