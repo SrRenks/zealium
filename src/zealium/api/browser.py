@@ -17,6 +17,7 @@ from ..cdp import targets
 from ..cdp.connection import Connection
 from ..cdp.session import Session
 from ..errors import LaunchError, TargetClosed, Timeout
+from ..identity.apply import apply_overrides
 from ..identity.derive import resolve
 from ..identity.facts import GeoFacts, HostFacts
 from ..stealth.injector import Injector
@@ -86,6 +87,8 @@ class Browser:
                 self._connection.closed_by_transport,
             )
             self._connection.add_listener("Target.attachedToTarget", self._on_attached)
+            self._connection.add_listener("Target.detachedFromTarget", self._on_detached)
+            self._connection.add_listener("Page.javascriptDialogOpening", self._on_dialog)
             try:
                 self.version = await self._connection.send("Browser.getVersion", timeout=15.0)
                 self.host = await probe_host(self._connection)
@@ -163,15 +166,57 @@ class Browser:
                         {"expression": patch.source, "returnByValue": True},
                     )
                 self.workers.append(session)
-            elif kind in ("page", "iframe"):
+            elif kind == "iframe":
                 for patch in self.injector.patches:
                     await session.send(
                         "Page.addScriptToEvaluateOnNewDocument",
                         {"source": patch.source},
                     )
-            await session.send("Runtime.runIfWaitingForDebugger")
+                await self._apply_session_identity(session)
+        except Exception:
+            pass
+        finally:
+            try:
+                await session.send("Runtime.runIfWaitingForDebugger")
+            except Exception:
+                pass
+
+    async def _apply_session_identity(self, session: Session) -> None:
+        """Apply user agent and identity overrides to a child frame session."""
+
+        try:
+            if self.user_agent:
+                params: dict[str, Any] = {"userAgent": self.user_agent}
+                if self.user_agent_metadata:
+                    params["userAgentMetadata"] = self.user_agent_metadata
+                await session.send("Emulation.setUserAgentOverride", params)
+            if self.identity is not None and self.host is not None:
+                await apply_overrides(session, self.identity, self.host)
         except Exception:
             return
+
+    async def _on_dialog(self, message: dict[str, Any]) -> None:
+        """Dismiss any JavaScript dialog so a page cannot hang the session."""
+
+        if self._connection is None:
+            return
+        try:
+            await self._connection.send(
+                "Page.handleJavaScriptDialog",
+                {"accept": False},
+                session_id=message.get("sessionId"),
+            )
+        except Exception:
+            return
+
+    async def _on_detached(self, message: dict[str, Any]) -> None:
+        """Forget worker sessions that have detached."""
+
+        session_id = (message.get("params") or {}).get("sessionId")
+        if session_id:
+            self.workers = [
+                worker for worker in self.workers if worker.session_id != session_id
+            ]
 
     async def set_download_path(self, path: str | Path) -> None:
         """Allow downloads and send them to a directory."""
