@@ -42,6 +42,7 @@ def main() -> int:
                     user_data_dir=profile,
                     executable_path=CHROME,
                     headless=True,
+                    args=BENCH_ARGS,
                     no_viewport=False,
                     viewport={"width": 1360, "height": 740},
                     screen={"width": 1366, "height": 768},
