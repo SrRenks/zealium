@@ -46,6 +46,36 @@ class ProxyRelay:
         self._port = int(socket.getsockname()[1])
         return self
 
+    async def check(self, *, timeout: float = 5.0) -> dict:
+        """Perform one CONNECT through the relay and report the outcome."""
+
+        try:
+            reader, writer = await asyncio.wait_for(
+                asyncio.open_connection(self._host, self._port), timeout
+            )
+        except (OSError, asyncio.TimeoutError) as exc:
+            return {"ok": False, "status": None, "error": str(exc)}
+        try:
+            writer.write(
+                b"CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
+            )
+            await writer.drain()
+            head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout)
+        except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError) as exc:
+            return {"ok": False, "status": None, "error": str(exc)}
+        finally:
+            writer.close()
+            with contextlib.suppress(Exception):
+                await writer.wait_closed()
+        first = head.split(b"\r\n", 1)[0].decode("latin-1", "replace")
+        parts = first.split(" ")
+        status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+        return {
+            "ok": status == 200,
+            "status": status,
+            "error": None if status == 200 else first,
+        }
+
     async def close(self) -> None:
         if self._server is not None:
             self._server.close()

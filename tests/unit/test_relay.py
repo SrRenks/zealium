@@ -194,3 +194,34 @@ def test_upstream_auth_failure_is_reported() -> None:
             proxy.close()
 
     asyncio.run(scenario())
+
+
+def test_relay_health_reports_success_and_failure() -> None:
+    async def scenario() -> None:
+        proxy = await asyncio.start_server(_http_proxy(_basic()), "127.0.0.1", 0)
+        proxy_port = proxy.sockets[0].getsockname()[1]
+        relay = await ProxyRelay(
+            ProxySpec(url=f"http://127.0.0.1:{proxy_port}", username="user", password="pass")
+        ).start()
+        try:
+            healthy = await relay.check(timeout=2.0)
+            assert healthy["ok"] is True
+            assert healthy["status"] == 200
+        finally:
+            await relay.close()
+            proxy.close()
+
+        failing = await asyncio.start_server(_http_proxy(_basic(), fail=True), "127.0.0.1", 0)
+        failing_port = failing.sockets[0].getsockname()[1]
+        broken = await ProxyRelay(
+            ProxySpec(url=f"http://127.0.0.1:{failing_port}", username="user", password="pass")
+        ).start()
+        try:
+            result = await broken.check(timeout=2.0)
+            assert result["ok"] is False
+            assert result["status"] in (407, 502)
+        finally:
+            await broken.close()
+            failing.close()
+
+    asyncio.run(scenario())
