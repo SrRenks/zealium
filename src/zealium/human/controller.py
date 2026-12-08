@@ -75,22 +75,37 @@ class HumanInput:
         await self._session.send("Input.insertText", {"text": text})
         await asyncio.sleep(self._pause(0.05, 0.01))
 
-    async def type_text(self, text: str) -> None:
-        """Type a string with per-key dwell and flight times."""
+    async def type_text(self, text: str, *, typo_rate: float = 0.0) -> None:
+        """Type a string, optionally with a wrong character and correction."""
 
+        if not 0.0 <= typo_rate <= 1.0:
+            raise ValueError("typo_rate must be between 0 and 1")
         if not text.isascii():
             await self.insert_text(text)
             return
-        for stroke in strokes_for(text, self._rng, self._speed):
-            if stroke.shift:
-                await self._shift(True)
-            await self._key(stroke, down=True)
-            await asyncio.sleep(stroke.hold)
-            await self._key(stroke, down=False)
-            if stroke.shift:
-                await self._shift(False)
-            await asyncio.sleep(stroke.pause)
+        for character in text:
+            if typo_rate and character.isalpha() and self._rng.random() < typo_rate:
+                wrong = chr((ord(character.lower()) - ord("a") + 1) % 26 + ord("a"))
+                await self._type_stroke(strokes_for(wrong, self._rng, self._speed)[0])
+                await self._backspace()
+            await self._type_stroke(strokes_for(character, self._rng, self._speed)[0])
         await asyncio.sleep(self._rng.uniform(0.03, 0.10))
+
+    async def _type_stroke(self, stroke: Keystroke) -> None:
+        if stroke.shift:
+            await self._shift(True)
+        await self._key(stroke, down=True)
+        await asyncio.sleep(stroke.hold)
+        await self._key(stroke, down=False)
+        if stroke.shift:
+            await self._shift(False)
+        await asyncio.sleep(stroke.pause)
+
+    async def _backspace(self) -> None:
+        await self._raw_key(_BACKSPACE, True, 0)
+        await asyncio.sleep(self._pause(0.03, 0.01))
+        await self._raw_key(_BACKSPACE, False, 0)
+        await asyncio.sleep(self._pause(0.04, 0.01))
 
     async def read(self, *, minimum: float = 0.4, maximum: float = 1.6) -> None:
         """Idle for a reading-length pause, with no input events."""
