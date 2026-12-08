@@ -32,20 +32,39 @@ FORBIDDEN_PREFIXES: tuple[str, ...] = (
     "Log.",
 )
 
-ALLOWED_PREFIXES: tuple[str, ...] = (
-    "Browser.",
-    "Target.",
-    "Page.",
-    "Network.",
-    "Emulation.",
-    "Input.",
-    "DOM.",
-    "DOMSnapshot.",
-    "Accessibility.",
-    "Storage.",
-    "Runtime.",
-    "Fetch.",
+ALLOWED: frozenset[str] = frozenset(
+    {
+        "Browser.close",
+        "Browser.getVersion",
+        "Browser.setDownloadBehavior",
+        "DOM.getBoxModel",
+        "DOM.getFrameOwner",
+        "DOM.setFileInputFiles",
+        "Emulation.setLocaleOverride",
+        "Emulation.setTimezoneOverride",
+        "Emulation.setUserAgentOverride",
+        "Input.dispatchKeyEvent",
+        "Input.dispatchMouseEvent",
+        "Input.insertText",
+        "Network.getCookies",
+        "Network.setCookies",
+        "Page.addScriptToEvaluateOnNewDocument",
+        "Page.captureScreenshot",
+        "Page.createIsolatedWorld",
+        "Page.enable",
+        "Page.getFrameTree",
+        "Page.handleJavaScriptDialog",
+        "Page.navigate",
+        "Runtime.evaluate",
+        "Runtime.runIfWaitingForDebugger",
+        "Target.attachToTarget",
+        "Target.closeTarget",
+        "Target.createTarget",
+        "Target.setAutoAttach",
+    }
 )
+
+_SESSIONLESS = ("Browser.", "Target.")
 
 
 def is_allowed(method: str) -> bool:
@@ -55,14 +74,16 @@ def is_allowed(method: str) -> bool:
         return False
     if method.startswith(FORBIDDEN_PREFIXES):
         return False
-    return method.startswith(ALLOWED_PREFIXES)
+    return method in ALLOWED
 
 
-def check(method: str) -> None:
-    """Raise ForbiddenCommand unless the method is on the allowlist."""
+def check(method: str, session_id: str | None = None) -> None:
+    """Reject a method outside the exact allowlist or with the wrong session."""
 
     if not is_allowed(method):
-        raise ForbiddenCommand(
-            f"CDP method {method} is not permitted by the engine",
-            context={"method": method},
-        )
+        raise ForbiddenCommand(f"CDP method {method} is not allowed")
+    if method.startswith("Browser.") and session_id:
+        raise ForbiddenCommand(f"browser-level CDP method {method} must not carry a session")
+    if not method.startswith(_SESSIONLESS) and not session_id:
+        raise ForbiddenCommand(f"CDP method {method} requires a session id")
+

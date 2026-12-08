@@ -318,13 +318,13 @@ class Page:
         raise CdpError("isolated evaluation failed after recreating the world")
 
     async def title(self) -> str:
-        return str(await self.evaluate("document.title"))
+        return str(await self.evaluate_isolated("document.title"))
 
     async def url(self) -> str:
-        return str(await self.evaluate("document.location.href"))
+        return str(await self.evaluate_isolated("document.location.href"))
 
     async def content(self) -> str:
-        return str(await self.evaluate("document.documentElement.outerHTML"))
+        return str(await self.evaluate_isolated("document.documentElement.outerHTML"))
 
     async def screenshot(self, path: str | Path | None = None, *, full_page: bool = False) -> bytes:
         """Capture the viewport, optionally writing it to a file."""
@@ -343,7 +343,7 @@ class Page:
         return list(result.get("cookies") or [])
 
     async def storage_state(self) -> dict[str, dict[str, str]]:
-        state = await self.evaluate(
+        state = await self.evaluate_isolated(
             "(() => ({local: {...localStorage}, session: {...sessionStorage}}))()"
         )
         return {"local": state.get("local", {}), "session": state.get("session", {})}
@@ -366,7 +366,7 @@ class Page:
                 "   sessionStorage.setItem(key, value);"
                 "}) (" + json.dumps(local or {}) + ", " + json.dumps(session or {}) + ")"
             )
-            await self.evaluate(script)
+            await self.evaluate_isolated(script)
 
     async def close(self, *, ignore: bool = False) -> None:
         """Close the target. ``ignore`` makes shutdown idempotent."""

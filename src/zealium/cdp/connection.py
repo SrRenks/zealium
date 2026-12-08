@@ -53,7 +53,7 @@ class Connection:
     ) -> dict[str, Any]:
         """Send one command and wait for its result."""
 
-        check(method)
+        check(method, session_id)
         audit = os.environ.get("ZEALIUM_CDP_AUDIT_FILE")
         if audit:
             try:
