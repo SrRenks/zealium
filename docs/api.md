@@ -27,6 +27,8 @@ Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=F
 - `async evaluate_isolated(expression)`
 - `async title()`, `async url()`, `async content()`
 - `async snapshot() -> Snapshot`
+- `async ax_snapshot() -> list[dict]` (raw accessibility nodes, including closed shadow DOM)
+- `async start_har() -> HarRecorder`, `async stop_har() -> dict` (HAR 1.2 log)
 - `async frames() -> list[Frame]` (local frames and nested OOPIFs)
 - `async evaluate_isolated_in_frame(frame_id, expression)`
 - `get_by_role(role, *, name=None, exact=False) -> Locator`
