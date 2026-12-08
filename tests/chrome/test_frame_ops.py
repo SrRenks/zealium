@@ -119,3 +119,36 @@ def test_nested_oopif_is_listed(tmp_path) -> None:
             outer_server.close()
 
     asyncio.run(scenario())
+
+
+def test_detached_frame_is_removed(tmp_path) -> None:
+    async def scenario() -> None:
+        nested_server, nested_port = await _serve({"/nested": _NESTED}, "127.0.0.1")
+        middle = _MIDDLE.replace(b"__PORT__", str(nested_port).encode())
+        middle_server, middle_port = await _serve({"/nested": middle}, "localhost")
+        outer = b"""<!doctype html><html><body>
+<iframe id="mid" name="mid" src="http://localhost:__PORT__/nested"></iframe>
+</body></html>""".replace(b"__PORT__", str(middle_port).encode())
+        outer_server, outer_port = await _serve({"/": outer}, "127.0.0.1")
+        try:
+            async with Zealium(profiles_dir=tmp_path, executable=EXECUTABLE) as engine:
+                browser = await engine.open(engine.profile("detach"), headless=True)
+                try:
+                    page = await browser.new_page()
+                    await page.goto(f"http://127.0.0.1:{outer_port}/")
+                    await asyncio.sleep(0.8)
+                    assert any(frame.name == "deep" for frame in await page.frames())
+                    await page.evaluate("document.querySelector('#mid').remove()")
+                    for _ in range(20):
+                        await asyncio.sleep(0.1)
+                        if not any(frame.name == "deep" for frame in await page.frames()):
+                            break
+                    assert not any(frame.name == "deep" for frame in await page.frames())
+                finally:
+                    await browser.close()
+        finally:
+            nested_server.close()
+            middle_server.close()
+            outer_server.close()
+
+    asyncio.run(scenario())

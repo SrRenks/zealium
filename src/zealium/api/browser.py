@@ -253,10 +253,18 @@ class Browser:
         """Forget worker sessions that have detached."""
 
         session_id = (message.get("params") or {}).get("sessionId")
-        if session_id:
-            self.workers = [
-                worker for worker in self.workers if worker.session_id != session_id
-            ]
+        if not session_id:
+            return
+        self.workers = [
+            worker for worker in self.workers if worker.session_id != session_id
+        ]
+        for frame_id, (session, _parent, _url, _name) in list(self.frame_sessions.items()):
+            if session.session_id != session_id:
+                continue
+            target_id = self.frame_target_ids.pop(frame_id, None)
+            if target_id is not None:
+                self.frame_targets.pop(target_id, None)
+            self.frame_sessions.pop(frame_id, None)
 
     async def set_download_path(self, path: str | Path) -> None:
         """Allow downloads and send them to a directory."""
