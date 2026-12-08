@@ -46,6 +46,7 @@ class Page:
         self._worlds: dict[str, int] = {}
         self._frame_id: str | None = None
         self.frame_sessions: dict[str, tuple[Any, str, str, str]] = {}
+        self.frame_target_ids: dict[str, str] = {}
 
     def __repr__(self) -> str:
         return f"Page(target={self._target_id!r}, closed={self._closed})"
@@ -211,9 +212,19 @@ class Page:
             )
             stack.extend(node.get("childFrames") or [])
         seen = {frame.id for frame in frames}
-        for frame_id, (session, parent, url, name) in self.frame_sessions.items():
-            if parent == self._target_id and frame_id not in seen:
+        reachable = {self._target_id}
+        pending = True
+        while pending:
+            pending = False
+            for frame_id, (session, parent, url, name) in self.frame_sessions.items():
+                if frame_id in seen or parent not in reachable:
+                    continue
                 frames.append(Frame(self, frame_id, url, name, session=session))
+                seen.add(frame_id)
+                target = self.frame_target_ids.get(frame_id)
+                if target:
+                    reachable.add(target)
+                pending = True
         return frames
 
     async def evaluate_isolated_on_session(
@@ -239,6 +250,22 @@ class Page:
             text = details.get("exception", {}).get("description") or details.get("text", "")
             raise CdpError(f"frame evaluation failed: {text}", data=details)
         return result.get("result", {}).get("value")
+
+    async def evaluate_handle_isolated_in_frame(
+        self, frame_id: str, expression: str
+    ) -> str | None:
+        """Evaluate in a frame world and return an object handle."""
+
+        context = await self._isolated_world(frame_id)
+        result = await self._session.send(
+            "Runtime.evaluate",
+            {
+                "expression": expression,
+                "contextId": context,
+                "returnByValue": False,
+            },
+        )
+        return result.get("result", {}).get("objectId")
 
     async def evaluate_isolated_in_frame(self, frame_id: str, expression: str) -> Any:
         """Evaluate in an isolated world scoped to a specific frame."""

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from ..agent.locator import Locator, Query
+from ..errors import CdpError, LocatorError
 from ..agent.observe import Snapshot, observe
 
 
@@ -64,6 +66,48 @@ class Frame:
                 self.session, self.id, expression
             )
         return await self._page.evaluate_isolated_in_frame(self.id, expression)
+
+    async def goto(self, url: str, *, timeout: float = 30.0) -> None:
+        """Start a navigation in this frame."""
+
+        session = self.session or self._page._session
+        params: dict[str, Any] = {"url": url}
+        if self.session is None:
+            params["frameId"] = self.id
+        result = await session.send("Page.navigate", params, timeout=timeout)
+        error = result.get("errorText")
+        if error:
+            raise CdpError(f"frame navigation to {url} failed: {error}")
+
+    async def set_input_files(self, ref: str, files: list[str]) -> None:
+        """Point a file input in this frame at the given local paths."""
+
+        expression = f"document.querySelector({json.dumps(ref)})"
+        if self.session is not None:
+            created = await self.session.send(
+                "Page.createIsolatedWorld",
+                {"frameId": self.id, "worldName": "zealium"},
+            )
+            result = await self.session.send(
+                "Runtime.evaluate",
+                {
+                    "expression": expression,
+                    "contextId": int(created["executionContextId"]),
+                    "returnByValue": False,
+                },
+            )
+            object_id = result.get("result", {}).get("objectId")
+            session = self.session
+        else:
+            object_id = await self._page.evaluate_handle_isolated_in_frame(
+                self.id, expression
+            )
+            session = self._page._session
+        if not object_id:
+            raise LocatorError("file input did not resolve", context={"ref": ref})
+        await session.send(
+            "DOM.setFileInputFiles", {"files": files, "objectId": object_id}
+        )
 
 
 class FrameHuman:

@@ -75,6 +75,8 @@ class Browser:
         self.renderer_class = "unknown"
         self.workers: list[Session] = []
         self.frame_sessions: dict[str, tuple[Session, str, str, str]] = {}
+        self.frame_targets: dict[str, str] = {}
+        self.frame_target_ids: dict[str, str] = {}
         self.input_backend = "cdp"
         self._download_path: Path | None = None
         self._download_seen: set[str] = set()
@@ -201,12 +203,16 @@ class Browser:
                 tree = await session.send("Page.getFrameTree")
                 frame = tree["frameTree"]["frame"]
                 parent = str(info.get("parentId") or info.get("parentFrameId") or "")
-                self.frame_sessions[str(frame["id"])] = (
+                frame_id = str(frame["id"])
+                target_id = str(info.get("targetId", ""))
+                self.frame_sessions[frame_id] = (
                     session,
                     parent,
                     str(frame.get("url", "")),
                     str(frame.get("name", "")),
                 )
+                self.frame_targets[target_id] = frame_id
+                self.frame_target_ids[frame_id] = target_id
         except Exception:
             pass
         finally:
@@ -300,6 +306,7 @@ class Browser:
         page.host = self.host
         page.injector = self.injector
         page.frame_sessions = self.frame_sessions
+        page.frame_target_ids = self.frame_target_ids
         page.user_agent = self.user_agent
         page.user_agent_metadata = self.user_agent_metadata
         page.input_backend = self.input_backend
