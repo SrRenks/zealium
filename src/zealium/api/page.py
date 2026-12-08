@@ -14,6 +14,7 @@ from ..cdp.targets import close_target
 from ..errors import CdpError, LocatorError, Unsupported
 from ..agent.locator import Locator, Match, Query
 from ..agent.observe import Snapshot, observe
+from ..artifacts.har import HarRecorder
 from ..human.controller import HumanInput
 from ..identity.apply import apply_overrides
 from ..identity.facts import HostFacts
@@ -40,6 +41,7 @@ class Page:
         self.host: HostFacts | None = None
         self.injector: Injector | None = None
         self._human: HumanInput | None = None
+        self._har: HarRecorder | None = None
         self.input_backend = "cdp"
         self.user_agent: str | None = None
         self.user_agent_metadata: dict | None = None
@@ -352,6 +354,25 @@ class Page:
 
     async def content(self) -> str:
         return str(await self.evaluate_isolated("document.documentElement.outerHTML"))
+
+    async def start_har(self) -> HarRecorder:
+        """Start recording this page's network requests into a HAR log."""
+
+        if self._har is not None:
+            raise ValueError("HAR recording is already running")
+        recorder = HarRecorder(self._connection, self._session)
+        await recorder.start()
+        self._har = recorder
+        return recorder
+
+    async def stop_har(self) -> dict[str, Any]:
+        """Stop recording and return the HAR 1.2 document."""
+
+        if self._har is None:
+            raise ValueError("HAR recording is not running")
+        recorder = self._har
+        self._har = None
+        return await recorder.stop()
 
     async def ax_snapshot(self) -> list[dict[str, Any]]:
         """Return the raw accessibility nodes Chrome exposes for the page."""

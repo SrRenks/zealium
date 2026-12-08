@@ -47,6 +47,8 @@ ALLOWED: frozenset[str] = frozenset(
         "Input.dispatchKeyEvent",
         "Input.dispatchMouseEvent",
         "Input.insertText",
+        "Network.enable",
+        "Network.disable",
         "Network.getCookies",
         "Network.setCookies",
         "Page.addScriptToEvaluateOnNewDocument",
