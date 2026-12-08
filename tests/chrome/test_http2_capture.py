@@ -12,7 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from zealium.network.http2 import PREFACE, parse_settings
+from zealium.network.http2 import (
+    PREFACE,
+    baseline_for,
+    compare_settings,
+    parse_settings,
+)
 
 EXECUTABLE = os.environ.get("ZEALIUM_CHROME")
 
@@ -118,5 +123,15 @@ def test_chrome_http2_settings_are_captured() -> None:
             pairs = parse_settings(captured)
             assert pairs
             assert any(key in {1, 2, 4, 6} for key, _ in pairs)
+            version = subprocess.run(
+                [EXECUTABLE, "--version"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+            baseline = baseline_for(version)
+            if baseline is not None:
+                comparison = compare_settings(pairs, baseline)
+                assert comparison["ok"], comparison
 
     asyncio.run(scenario())

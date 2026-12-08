@@ -18,7 +18,7 @@ The HTTP/2 SETTINGS shape observed from Chrome 158 is:
 1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p
 ```
 
-`zealium.network.http2.parse_settings` reads the preface and the non-ACK SETTINGS frame and returns the pairs; `format_settings` renders the label. A Chrome test captures a live preface and SETTINGS through a loopback TLS listener using a temporary certificate and the test-only certificate flags; the engine itself never uses those flags. The doctor does not report HTTP/2 and no per-version baseline is enforced yet.
+`zealium.network.http2.parse_settings` reads the preface and the non-ACK SETTINGS frame and returns the pairs; `format_settings` renders the label. A Chrome test captures a live preface and SETTINGS through a loopback TLS listener using a temporary certificate and the test-only certificate flags; the engine itself never uses those flags. The Chrome 158 baseline is recorded as SETTINGS IDs 1, 2, 4 and 6 with values 65536, 0, 6291456 and 262144. The live capture test compares the observed pairs with the baseline when the detected major has one; unknown versions are parsed but not judged. The doctor still does not report HTTP/2.
 
 ## Exit probe
 
