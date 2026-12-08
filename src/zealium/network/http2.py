@@ -7,9 +7,18 @@ is built from recorded bytes.
 
 from __future__ import annotations
 
+import re
+
 PREFACE = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 _SETTINGS = 4
 _FRAME_HEADER = 9
+_VERSION = re.compile(r"(\d+)")
+
+_Chrome = tuple[tuple[int, int], ...]
+
+BASELINES: dict[int, _Chrome] = {
+    158: ((1, 65536), (2, 0), (4, 6291456), (6, 262144)),
+}
 
 
 def parse_settings(data: bytes) -> list[tuple[int, int]]:
@@ -45,3 +54,42 @@ def format_settings(pairs: list[tuple[int, int]]) -> str:
     """Format SETTINGS like Chrome's HTTP/2 fingerprint label."""
 
     return ";".join(f"{key}:{value}" for key, value in pairs)
+
+
+def mapping_major(version: str | int) -> int | None:
+    """Extract the Chrome major version from a version string."""
+
+    if isinstance(version, int):
+        return version
+    match = _VERSION.search(version)
+    return int(match.group(1)) if match else None
+
+
+def baseline_for(version: str | int) -> _Chrome | None:
+    """Return the recorded SETTINGS baseline for a Chrome version, if any."""
+
+    major = mapping_major(version)
+    return BASELINES.get(major) if major is not None else None
+
+
+def compare_settings(
+    observed: list[tuple[int, int]] | _Chrome,
+    expected: _Chrome,
+) -> dict:
+    """Compare observed SETTINGS pairs with a baseline."""
+
+    actual = dict(observed)
+    wanted = dict(expected)
+    missing = sorted(key for key in wanted if key not in actual)
+    extra = sorted(key for key in actual if key not in wanted)
+    changed = {
+        str(key): {"observed": actual[key], "expected": wanted[key]}
+        for key in sorted(wanted)
+        if key in actual and actual[key] != wanted[key]
+    }
+    return {
+        "ok": not missing and not extra and not changed,
+        "missing": missing,
+        "extra": extra,
+        "changed": changed,
+    }
