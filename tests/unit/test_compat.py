@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import os
 import stat
+import sys
+
+import pytest
 
 from zealium.browser.compat import verify_executable
+
+posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell fixture")
 
 
 def _script(tmp_path, body: str):
@@ -15,6 +20,7 @@ def _script(tmp_path, body: str):
     return path
 
 
+@posix_only
 def test_chrome_like_binary_is_reported(tmp_path) -> None:
     report = verify_executable(_script(tmp_path, 'echo "Google Chrome 158.0.1"'))
     assert report["exists"] is True
@@ -23,6 +29,7 @@ def test_chrome_like_binary_is_reported(tmp_path) -> None:
     assert report["version"] == "158.0.1"
 
 
+@posix_only
 def test_non_chrome_output_is_rejected(tmp_path) -> None:
     report = verify_executable(_script(tmp_path, 'echo "not a browser"'))
     assert report["chrome_like"] is False
@@ -35,6 +42,7 @@ def test_missing_binary_is_reported(tmp_path) -> None:
     assert report["supported"] is False
 
 
+@posix_only
 def test_non_executable_file_is_reported(tmp_path) -> None:
     path = tmp_path / "chrome"
     path.write_text("#!/bin/sh\necho 'Google Chrome 1.0'\n", encoding="utf-8")

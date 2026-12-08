@@ -15,6 +15,12 @@ from pathlib import Path
 _VERSION = re.compile(r"(?:Chrome|Chromium)(?: for Testing)?[/ ]([0-9][0-9.]*)")
 
 
+def _is_executable(target: Path) -> bool:
+    if os.name == "nt":
+        return target.suffix.lower() in {".exe", ".bat", ".cmd"}
+    return os.access(target, os.X_OK)
+
+
 def verify_executable(path: str | Path) -> dict:
     """Inspect one binary and return a report without launching a browser."""
 
@@ -22,7 +28,7 @@ def verify_executable(path: str | Path) -> dict:
     report: dict = {
         "path": str(target),
         "exists": target.is_file(),
-        "executable": os.access(target, os.X_OK) if target.is_file() else False,
+        "executable": _is_executable(target) if target.is_file() else False,
         "chrome_like": False,
         "version": None,
         "output": None,
