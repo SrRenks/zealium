@@ -27,7 +27,7 @@ Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=F
 - `async evaluate_isolated(expression)`
 - `async title()`, `async url()`, `async content()`
 - `async snapshot() -> Snapshot`
-- `async frames() -> list[Frame]` (local frames and first-level OOPIFs)
+- `async frames() -> list[Frame]` (local frames and nested OOPIFs)
 - `async evaluate_isolated_in_frame(frame_id, expression)`
 - `get_by_role(role, *, name=None, exact=False) -> Locator`
 - `get_by_text(text, *, exact=False) -> Locator`
@@ -42,7 +42,7 @@ Zealium(*, profiles_dir="~/.zealium", executable=None, transport="pipe", debug=F
 
 ## Frame
 
-`get_by_role`, `get_by_text`, `locator`, `snapshot`, `human` and `evaluate_isolated`. Locators inside a frame resolve and click with coordinates translated to the top page, including first-level cross-site OOPIFs.
+`get_by_role`, `get_by_text`, `locator`, `snapshot`, `human`, `goto`, `set_input_files` and `evaluate_isolated`. Locators inside a frame resolve and click with coordinates translated to the top page, including first-level and nested cross-site OOPIFs.
 
 A locator that matches several nodes raises `LocatorError`; use `nth()` deliberately.
 
