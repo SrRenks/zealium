@@ -53,7 +53,7 @@ def test_protocol_error_becomes_cdp_error() -> None:
     async def scenario() -> None:
         transport = FakeTransport()
         connection = Connection(transport)
-        task = asyncio.create_task(connection.send("Page.enable", timeout=1.0))
+        task = asyncio.create_task(connection.send("Page.enable", session_id="S1", timeout=1.0))
         await _until(lambda: bool(transport.messages))
         connection.receive(
             {"id": transport.messages[0]["id"], "error": {"code": -32000, "message": "boom"}}
@@ -69,7 +69,7 @@ def test_timeout() -> None:
     async def scenario() -> None:
         connection = Connection(FakeTransport())
         with pytest.raises(Timeout):
-            await connection.send("Page.enable", timeout=0.01)
+            await connection.send("Page.enable", session_id="S1", timeout=0.01)
 
     asyncio.run(scenario())
 
@@ -108,7 +108,12 @@ def test_audit_tap_records_methods_without_values(tmp_path, monkeypatch) -> None
         transport = FakeTransport()
         connection = Connection(transport)
         task = asyncio.create_task(
-            connection.send("Runtime.evaluate", {"expression": "2+2", "secret": "x"}, timeout=1.0)
+            connection.send(
+                "Runtime.evaluate",
+                {"expression": "2+2", "secret": "x"},
+                session_id="S1",
+                timeout=1.0,
+            )
         )
         await _until(lambda: bool(transport.messages))
         connection.receive({"id": transport.messages[0]["id"], "result": {"ok": True}})
@@ -125,7 +130,7 @@ def test_close_fails_pending_commands() -> None:
     async def scenario() -> None:
         transport = FakeTransport()
         connection = Connection(transport)
-        task = asyncio.create_task(connection.send("Page.enable", timeout=5.0))
+        task = asyncio.create_task(connection.send("Page.enable", session_id="S1", timeout=5.0))
         await _until(lambda: bool(transport.messages))
         await connection.close()
         with pytest.raises(TargetClosed):
