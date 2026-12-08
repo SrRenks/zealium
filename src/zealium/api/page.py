@@ -353,6 +353,12 @@ class Page:
     async def content(self) -> str:
         return str(await self.evaluate_isolated("document.documentElement.outerHTML"))
 
+    async def ax_snapshot(self) -> list[dict[str, Any]]:
+        """Return the raw accessibility nodes Chrome exposes for the page."""
+
+        result = await self._session.send("Accessibility.getFullAXTree", {})
+        return list(result.get("nodes") or [])
+
     async def screenshot(self, path: str | Path | None = None, *, full_page: bool = False) -> bytes:
         """Capture the viewport, optionally writing it to a file."""
 
