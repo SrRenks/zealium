@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.3 (2026-12-08)
+
+- Input: every pointer and key event sent by `HumanInput` carries a CDP TimeSinceEpoch timestamp, including moves, presses, releases, wheel, drag and shifted keys.
+- Network: the Chrome 158 HTTP/2 SETTINGS baseline is recorded, with `baseline_for` and `compare_settings` helpers. The live capture test compares observed pairs with the baseline when the detected Chrome major is known.
+- No API changes.
+
 ## 1.5.2 (2026-12-08)
 
 - Frames: a detached iframe target is removed from the frame registry, so `Page.frames()` no longer lists a frame that has gone.
