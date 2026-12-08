@@ -91,6 +91,8 @@ def _identity_flags(options: LaunchOptions) -> list[str]:
 def build_flags(executable: str, options: LaunchOptions) -> list[str]:
     """Build the browser command line and validate it."""
 
+    if options.debug_port:
+        raise ForbiddenFlag("debug_port would create a second control channel")
     flags = [
         executable,
         "--remote-debugging-pipe",
