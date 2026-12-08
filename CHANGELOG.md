@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1 (2026-12-08)
+
+- CDP: the prefix allowlist becomes an exact command set with a golden test. Browser-level methods reject a session id and child-domain methods require one. A Chrome audit trace asserts no forbidden method appears in a normal run.
+- Page helpers: `title`, `url`, `content`, `storage_state` and `restore_storage` run in the isolated world; `page.evaluate` stays the documented main-world escape hatch.
+- Frames: `Page.frames()` walks the target chain and lists nested OOPIFs. `Frame.goto` and `Frame.set_input_files` work for local and cross-site frames; tests cover an OOPIF upload, frame navigation and a nested cross-site frame.
+- Behaviour: `type_text` can inject a wrong character, backspace and correction. `fill_form` fills CSS fields in order, checks focus and clicks submit.
+- Network: the HTTP/2 preface and SETTINGS frame parser, a Chrome test that loads a `.test` host through the relay to prove remote DNS, and a refusal of `debug_port` at launch.
+- Post-1.5.0 hardening: `ProxyRelay.check()`, a request-header canary, tab focus and drag gestures, and a portable external-binary check on Windows.
+
 ## 1.5.0 (2026-12-07)
 
 - Benchmark truth repair: Playwright and Patchright arms now receive their GPU and screen flags. The earlier SwiftShader result was a harness bug and is withdrawn. The harness records the renderer, full check details and a `gpu_ok` flag, and the corrected five-tool run is committed.
