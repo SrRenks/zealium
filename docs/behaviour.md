@@ -10,13 +10,18 @@ Pointer and keyboard timing are generated, not replayed. The model is a set of p
 
 The old uniform sampler put equal mass on every value in the interval. A Kolmogorov-Smirnov check against a uniform distribution separates the two: the skew-aware sampler scores above 0.06 and more than 1.5 times the uniform control with a fixed seed. The test lives in `tests/unit/test_timing.py`.
 
+## What this does
+
+- A wrong character, backspace and correction sequence, optional per call.
+- Tab focus and a pointer drag gesture.
+- A small multi-step form helper that fills fields in order, checks focus and clicks submit.
+- Skewed hold and flight timing with hover intent.
+
 ## What this does not do
 
-- No typo, transposition or correction sequence.
-- No drag gesture.
-- No focus or tab-order model.
 - No CDP event timestamps; the timing is in the sleeps between commands.
-- No multi-step form navigator.
+- No multi-field backtracking or validation-error recovery in the form helper.
+- No human calibration sample for the distribution parameters.
 
 These remain candidates for a later behaviour slice. The current model improves the shape of the delays and adds hover intent; it does not claim to defeat behavioural scoring.
 
