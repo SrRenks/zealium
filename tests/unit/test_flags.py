@@ -80,3 +80,16 @@ def test_validate_rejects_unknown_flag() -> None:
 def test_validate_rejects_stray_argument() -> None:
     with pytest.raises(ForbiddenFlag):
         validate(["chrome", "https://example.test"])
+
+
+def test_debug_port_is_refused(tmp_path) -> None:
+    import pytest
+
+    from zealium.browser.flags import LaunchOptions, build_flags
+    from zealium.errors import ForbiddenFlag
+
+    with pytest.raises(ForbiddenFlag):
+        build_flags(
+            "/bin/true",
+            LaunchOptions(user_data_dir=tmp_path, debug_port=9222),
+        )

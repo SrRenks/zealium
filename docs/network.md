@@ -18,7 +18,7 @@ The HTTP/2 SETTINGS shape observed from Chrome 158 is:
 1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p
 ```
 
-No per-version baseline is enforced yet.
+`zealium.network.http2.parse_settings` reads the preface and the non-ACK SETTINGS frame and returns the pairs; `format_settings` renders the label. The unit tests use a recorded frame. A live loopback capture needs a certificate Chrome trusts, so it is not wired into the doctor and no per-version baseline is enforced yet.
 
 ## Exit probe
 
@@ -33,11 +33,13 @@ It is direct-exit only. A proxy exit needs the proxy under test, real credential
 
 ## DNS
 
-With a CONNECT proxy, DNS is remote: Chrome sends the hostname to the proxy and the proxy resolves it. A local resolver is only used for the proxy host itself. This is enforced by architecture, not by a netlog assertion in CI.
+With a CONNECT proxy, DNS is remote: Chrome sends the hostname to the proxy and the proxy resolves it. A local resolver is only used for the proxy host itself.
+
+A Chrome test loads `http://dns-proof.zealium.test/` through the relay. The fake upstream receives the `.test` hostname, and the page loads, so the name was not resolved locally. A netlog comparison is still not run.
 
 ## Header guard
 
-`Network.setExtraHTTPHeaders` is denied at the CDP layer. UA and Client Hints come from `Emulation.setUserAgentOverride` and the binary-aware derivation, not from injected headers. A loopback canary test asserts that a request carries no `X-Zealium`, `Proxy-Connection` or `X-Forwarded-For` header. Header order is not compared to stock Chrome yet.
+`debug_port` is refused at launch, so a second control channel cannot be opened. `Network.setExtraHTTPHeaders` is denied at the CDP layer. UA and Client Hints come from `Emulation.setUserAgentOverride` and the binary-aware derivation, not from injected headers. A loopback canary test asserts that a request carries no `X-Zealium`, `Proxy-Connection` or `X-Forwarded-For` header. Header order is not compared to stock Chrome yet.
 
 ## Proxy health
 
