@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2 (2026-12-08)
+
+- Frames: a detached iframe target is removed from the frame registry, so `Page.frames()` no longer lists a frame that has gone.
+- Network: a Chrome test captures a live HTTP/2 preface and SETTINGS through a loopback TLS listener and parses the pairs. The capture uses test-only certificate flags and does not change the engine launch surface.
+
 ## 1.5.1 (2026-12-08)
 
 - CDP: the prefix allowlist becomes an exact command set with a golden test. Browser-level methods reject a session id and child-domain methods require one. A Chrome audit trace asserts no forbidden method appears in a normal run.
