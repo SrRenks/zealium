@@ -11,6 +11,7 @@ EXPECTED = {
     "Browser.close",
     "Browser.getVersion",
     "Browser.setDownloadBehavior",
+    "Accessibility.getFullAXTree",
     "DOM.getBoxModel",
     "DOM.getFrameOwner",
     "DOM.setFileInputFiles",
