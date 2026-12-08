@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import random
+import time
 from dataclasses import dataclass
 
 from ..cdp.session import Session
@@ -163,6 +164,7 @@ class HumanInput:
             "windowsVirtualKeyCode": key.key_code,
             "nativeVirtualKeyCode": key.key_code,
             "modifiers": modifiers,
+            "timestamp": time.time(),
         }
         if down and text is not None:
             payload["text"] = text
@@ -177,6 +179,7 @@ class HumanInput:
             "windowsVirtualKeyCode": 16,
             "nativeVirtualKeyCode": 16,
             "modifiers": _SHIFT_MODIFIER,
+            "timestamp": time.time(),
         }
         await self._session.send("Input.dispatchKeyEvent", payload)
         await asyncio.sleep(self._pause(0.03, 0.01))
@@ -189,6 +192,7 @@ class HumanInput:
             "button": "none",
             "buttons": 0,
             "clickCount": 0,
+            "timestamp": time.time(),
         }
         if extra:
             payload.update(extra)

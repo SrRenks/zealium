@@ -16,10 +16,10 @@ The old uniform sampler put equal mass on every value in the interval. A Kolmogo
 - Tab focus and a pointer drag gesture.
 - A small multi-step form helper that fills fields in order, checks focus and clicks submit.
 - Skewed hold and flight timing with hover intent.
+- A CDP TimeSinceEpoch timestamp on every pointer and key event.
 
 ## What this does not do
 
-- No CDP event timestamps; the timing is in the sleeps between commands.
 - No multi-field backtracking or validation-error recovery in the form helper.
 - No human calibration sample for the distribution parameters.
 
